@@ -1,0 +1,184 @@
+# Which combinations reach the chart goal?
+
+Several categories might allow a parse to continue after the first two
+words combine. To distinguish these possibilities, we add a third word that
+takes a functor of the expected category as its argument. Changing the order
+of the arguments or the direction or mode of a slash can then affect whether
+we derive `S`. Counting proofs also allows us to detect a rule schema
+instantiated twice for the same pair of premises.
+
+```qvr
+# The last word selects the category that the first two words should derive.
+import ccg as C
+import ccg.modal as M
+import std.semiring
+
+object Word : FinSet 48
+object Count : Real 1
+
+deduction Mixed[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
+    extends C.GeneralizedComposition, C.Substitution, C.CrossedSubstitution, C.Distribution
+    atoms A, B, U, V, W, a, b, c, d
+    lexicon
+        "ab" : Fwd(A, B) = a
+        "ba" : Bwd(A, B) = a
+        "buv" : Bwd(Fwd(B, U), V) = b
+        "buvw" : Fwd(Bwd(Fwd(B, U), V), W) = b
+        "buu" : Fwd(Fwd(B, U), U) = b
+        "auv" : Bwd(S, Bwd(Fwd(A, U), V)) = c
+        "auvw" : Fwd(S, Fwd(Bwd(Fwd(A, U), V), W)) = c
+        "auu" : Bwd(S, Fwd(Fwd(A, U), U)) = c
+        "z" : Bwd(Fwd(A, B), U) = d
+        "bu" : Bwd(B, U) = b
+        "bv" : Bwd(B, V) = b
+        "au" : Bwd(S, Bwd(A, U)) = c
+        "dy" : Fwd(A, Bwd(B, U)) = a
+        "dv" : Fwd(B, V) = b
+        "duv" : Bwd(S, Fwd(A, Bwd(V, U))) = c
+```
+
+## Testing permissions on the two premises
+
+The categories in `Mixed` have unmarked slashes. In `Modes`, we can hold the
+arguments fixed and vary the permission on one slash at a time. The final
+words `au-h` and `au-x` differ in the mode they require on the result,
+allowing us to ask both whether the premises combine and which mode the
+combination yields.
+
+```qvr
+deduction Modes[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
+    extends M.ModalGeneralized, M.ModalDistribution, M.ModalRaising, M.ModalSubstitution
+    atoms A, B, U, V, a, b, c
+    lexicon
+        "ab" : ModeFwd(Free, A, B) = a
+        "ba" : ModeBwd(Free, A, B) = a
+        "ab-star" : ModeFwd(Star, A, B) = a
+        "bu" : ModeFwd(Free, B, U) = b
+        "bu-star" : ModeFwd(Star, B, U) = b
+        "bu-h" : ModeFwd(Harmonic, B, U) = b
+        "bu-x" : ModeFwd(Crossed, B, U) = b
+        "au-h" : ModeBwd(Star, S, ModeFwd(Harmonic, A, U)) = c
+        "au-x" : ModeBwd(Star, S, ModeFwd(Crossed, A, U)) = c
+        "share" : ModeFwd(Free, ModeFwd(Harmonic, A, B), U) = a
+        "share-outer" : ModeFwd(Star, ModeFwd(Harmonic, A, B), U) = a
+        "share-inner" : ModeFwd(Free, ModeFwd(Star, A, B), U) = a
+        "share-x" : ModeFwd(Free, ModeBwd(Crossed, A, B), U) = a
+        "au-free" : ModeBwd(Star, S, ModeFwd(Free, A, U)) = c
+        "unknown" : ModeFwd(A, S, U) = a
+        "star" : ModeFwd(Star, S, U) = a
+        "u" : U = b
+        "lift" : LiftRight(Star, U, S) = a
+        "predicate" : ModeBwd(Star, S, U) = b
+        "dy" : ModeFwd(Harmonic, A, ModeBwd(Crossed, B, V)) = a
+        "d-check" : ModeBwd(Star, S, ModeFwd(Harmonic, A, ModeBwd(Crossed, U, V))) = c
+        "buv" : ModeBwd(Star, ModeFwd(Free, B, U), V) = b
+        "auv" : ModeBwd(Star, S, ModeBwd(Star, ModeFwd(Harmonic, A, U), V)) = c
+
+program count_mixed : Word -> Count
+    let chart = parse(Mixed, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program count_modal : Word -> Count
+    let chart = parse(Modes, sentence)
+    score count = chart.goal_weight()
+    return count
+```
+
+## Independent slash directions
+
+The mixed instances of [Eisner (1996), §2,
+(4)](https://aclanthology.org/P96-1011/) transfer two arguments in forward
+composition and three in backward composition. Adding these instances to the
+grammar should leave the number of proofs for the wholly forward case at one.
+
+The next comparison turns on whether the two functors share an argument, as
+in S, or one of them takes a function as its argument, as in D.
+
+```qvr
+test "mixed slashes preserve direction, and homogeneous spines occur once" [numbers=float64] =
+    expect count_mixed(sentence=["ab", "buv", "auv"]) == 1 within 1e-9
+    expect count_mixed(sentence=["auvw", "buvw", "ba"]) == 1 within 1e-9
+    expect count_mixed(sentence=["ab", "buu", "auu"]) == 1 within 1e-9
+    expect count_mixed(sentence=["ab", "buv", "auu"]) == 0 within 1e-9
+
+test "S shares an argument while D embeds one" [numbers=float64] =
+    expect count_mixed(sentence=["z", "bu", "au"]) == 1 within 1e-9
+    expect count_mixed(sentence=["z", "bv", "au"]) == 0 within 1e-9
+    expect count_mixed(sentence=["dy", "dv", "duv"]) == 1 within 1e-9
+    expect count_mixed(sentence=["dy", "bv", "duv"]) == 0 within 1e-9
+```
+
+## Application, composition, raising and D
+
+If one of the participating slashes bears a star, the functors cannot
+compose, even if the other slash is free. In the D example, the secondary
+slash has to be free, since the step requires both harmonic and crossed
+combination ([Hoyt and Baldridge 2008,
+(26)](https://aclanthology.org/P08-1038/)). For raising, we check that the
+two new slashes bear the same mode.
+
+```qvr
+test "both slashes must admit composition" [numbers=float64] =
+    expect count_modal(sentence=["star", "u"]) == 1 within 1e-9
+    expect count_modal(sentence=["lift", "predicate"]) == 1 within 1e-9
+    expect count_modal(sentence=["ab", "buv", "auv"]) == 1 within 1e-9
+    expect count_modal(sentence=["dy", "bu", "d-check"]) == 1 within 1e-9
+    expect count_modal(sentence=["dy", "bu-h", "d-check"]) == 0 within 1e-9
+    expect count_modal(sentence=["dy", "bu-x", "d-check"]) == 0 within 1e-9
+    expect count_modal(sentence=["unknown", "u"]) == 0 within 1e-9
+    expect count_modal(sentence=["ab", "bu", "au-h"]) == 1 within 1e-9
+    expect count_modal(sentence=["ab", "bu-h", "au-h"]) == 1 within 1e-9
+    expect count_modal(sentence=["ab-star", "bu", "au-h"]) == 0 within 1e-9
+    expect count_modal(sentence=["ab", "bu-star", "au-h"]) == 0 within 1e-9
+    expect count_modal(sentence=["ab", "bu-x", "au-h"]) == 0 within 1e-9
+    expect count_modal(sentence=["bu-x", "ba", "au-x"]) == 1 within 1e-9
+    expect count_modal(sentence=["bu-h", "ba", "au-x"]) == 0 within 1e-9
+```
+
+## Checking the three slashes in S
+
+Changing the mode on any one of three slashes can rule out substitution. When
+substitution succeeds, both the forward harmonic instance and the backward
+crossed instance retain the primary's free outer slash. Thus even the
+harmonic instance fails to combine with `au-h`, which requires the result to
+bear a harmonic slash.
+
+```qvr
+test "modal S checks both copies and retains the primary's outer mode" [numbers=float64] =
+    expect count_modal(sentence=["share", "bu-h", "au-free"]) == 1 within 1e-9
+    expect count_modal(sentence=["share", "bu-h", "au-h"]) == 0 within 1e-9
+    expect count_modal(sentence=["share", "bu-star", "au-free"]) == 0 within 1e-9
+    expect count_modal(sentence=["share-outer", "bu", "au-free"]) == 0 within 1e-9
+    expect count_modal(sentence=["share-inner", "bu", "au-free"]) == 0 within 1e-9
+    expect count_modal(sentence=["bu-x", "share-x", "au-free"]) == 1 within 1e-9
+    expect count_modal(sentence=["bu-h", "share-x", "au-free"]) == 0 within 1e-9
+```
+
+## Binary coordination
+
+In the binary analysis of [Hockenmaier and Bisk (2010),
+§2](https://aclanthology.org/C10-1053/), the coordinator combines with the
+right conjunct before the resulting constituent combines with the left
+conjunct. Removing the coordinator prevents the first combination, while
+changing the category of one conjunct leaves the second without a match.
+
+```qvr
+deduction Two[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
+    extends C.BinaryCoordination
+    atoms X, a, b, c
+    lexicon
+        "s" : S = a
+        "x" : X = b
+        "and" : Conj = c
+
+program count_two : Word -> Count
+    let chart = parse(Two, sentence)
+    score count = chart.goal_weight()
+    return count
+
+test "binary coordination requires matching conjuncts and a coordinator" [numbers=float64] =
+    expect count_two(sentence=["s", "and", "s"]) == 1 within 1e-9
+    expect count_two(sentence=["s", "and", "x"]) == 0 within 1e-9
+    expect count_two(sentence=["s", "s"]) == 0 within 1e-9
+```

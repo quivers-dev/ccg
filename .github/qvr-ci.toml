@@ -1,0 +1,13 @@
+[release]
+repository = "quivers-dev/ccg"
+branch = "main"
+publisher = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+index = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+
+[bootstrap.categorial]
+repository = "quivers-dev/categorial"
+commit = "0e3a075b748a1d2360699c7a181eb1750092292e"
+
+[bootstrap.grammar]
+repository = "quivers-dev/grammar"
+commit = "e04ff123cd78f18eb84b3b24f1d59a418e006e72"
