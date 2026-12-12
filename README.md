@@ -41,6 +41,8 @@ The [normal-form module](ccg/normal_form.qvr.md) specifies which histories its
 filters track. For chart bounds and the scope of particular rule inventories,
 see the linked modules.
 
+Use [the proof inspector](ccg/proof.qvr.md#inspecting-a-proof) to recover the judgments in a checked derivation or locate the first rejected inference.
+
 ## Run the examples and tests
 
 From this repository's root, run the following commands. Quivers reads the

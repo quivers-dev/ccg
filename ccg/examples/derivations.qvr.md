@@ -6,6 +6,9 @@ category and interpretation they derive. It also checks that the derivation
 consumes the entire assignment. In the [chart examples](extensions.qvr.md),
 we fix the sequence of words and ask how many proofs the grammar licenses.
 
+To examine the categories and interpretations of intermediate steps, use an
+[annotated derivation](inspection.qvr.md).
+
 ## The local grammar
 
 For this grammar we bound composition (B) at degree two and allow only
