@@ -32,7 +32,7 @@ define word_at(label : P.Judgment, position : Int) : V.Tree[P.Judgment] !{} =
     return V.Tip(label, V.AtToken(position))
 
 define branch(label : P.Judgment, children : D.List[V.Tree[P.Judgment]]) : V.Tree[P.Judgment] !{} =
-    return V.Branch(label, children)
+    return V.DerivationBranch(label, children)
 
 define occurrence_at(label : P.Judgment, position : Int, address : D.List[Int]) : V.Occurrence[P.Judgment] !{} =
     return V.Occurs(label, V.AtToken(position), address)

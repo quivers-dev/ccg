@@ -334,7 +334,7 @@ define record_word(item : Item, position : Int) : V.Tree[Judgment] !{} =
 
 define record_step(item : Item, children : D.List[V.Tree[Judgment]]) : V.Tree[Judgment] !{} =
     let label <- judgment(item)
-    return V.Branch(label, children)
+    return V.DerivationBranch(label, children)
 
 export define inspect_with_changes(changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : Inspection !{} =
     let result <- replay[V.Tree[Judgment]](Config(changes, spine, policy, permit), record_word, record_step, proof, words, 0)
