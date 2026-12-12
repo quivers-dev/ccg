@@ -1,9 +1,9 @@
 # Which pair combines first?
 
-Consider the sequence `X/(Y/Z)`, `Y/W`, `W/Z`. Ordinary composition would
-allow the last two expressions to combine first, yielding `Y/Z`. The forward
-prediction in [Wittenburg (1987), (9)](https://aclanthology.org/P87-1011/)
-allows the first two to combine, yielding `X/(W/Z)`.
+In the sequence `X/(Y/Z)`, `Y/W`, `W/Z`, ordinary composition combines the
+last two expressions, yielding `Y/Z`. With [predictive composition](../../ccg.qvr.md#predictive-composition),
+the first two can combine first, deriving the category `X/(W/Z)`.
+[Wittenburg (1987), (9)](https://aclanthology.org/P87-1011/)
 
 If we place a functor of category `X\(Y/Z)` after the pair `Y/W`, `W/Z`, the
 backward prediction in (11) lets it combine with `W/Z` first. In either case
@@ -48,9 +48,10 @@ test "each prediction provides exactly one analysis without ordinary B" [numbers
 
 In the subject example from (13), `topic` seeks a sentence missing a noun
 phrase. Once it combines with `subject`, the expression it seeks is a
-transitive verb. Only the second grammar licenses this inference. Both
-grammars require us to specify which predictions to allow, leaving open how
-one might generate them from arbitrary sequences of combinators.
+transitive verb. The second grammar derives this category because it
+inherits `PredictiveSubject` in addition to the two rules for predicting
+composition. Generating predictions for arbitrary sequences of combinators
+would require a separate procedure.
 
 ```qvr
 deduction Subject[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
@@ -72,7 +73,8 @@ test "an explicit subject prediction consumes the pending subject" [numbers=floa
 
 For composition of degree two, we consider the predictions corresponding to
 `Y/W (W/U)/V ⇒ (Y/U)/V` and `(W/U)/V Y\W ⇒ (Y/U)/V`. A functor seeking the
-resulting category may occur to the left or to the right of the pair.
+resulting category may occur to the left or to the right of the pair, giving
+the four cases of [generalized prediction](../../ccg.qvr.md#predicting-generalized-composition).
 
 When a rule eliminates both lists of arguments in a single step, their order
 and the directions of their slashes must agree. The entries for `swap` and

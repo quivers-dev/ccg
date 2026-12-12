@@ -1,14 +1,14 @@
 # Substitution with directional slashes
 
-Which of the three slashes involved in substitution has to be active? In the
-[implementation-specific extension](../openccg.qvr.md), substitution can
-apply to `s` even though its outer slash is inert. Both its inner slash and
-the secondary slash admit crossed combination, and the inner slash is active.
+In [OpenCCG substitution](../openccg.qvr.md#substitution-in-the-openccg-implementation),
+the primary functor can have an inert outer slash, as `s` does. The inner
+slash of `s` is active, and the two slashes taking the shared argument admit
+crossed combination.
 
-The entry for `off` differs from that for `s` only in the activity of the
-inner slash. Replacing `right` with `left` changes the secondary mode to
-`CrossLeft`, allowing us to test the asymmetry in OpenCCG's mode matcher
-independently of activity.
+Replacing `s` with `off` makes the inner slash inert. Changing the secondary
+functor from `right` to `left` changes its mode to `CrossLeft`, allowing us
+to test the asymmetry in OpenCCG's mode matcher while holding the activity
+of the slashes fixed.
 
 ```qvr
 import ccg.openccg as O
@@ -37,11 +37,11 @@ bears the mode `FreeLeft`. Since they differ only in the activity they
 require of this slash, the choice of final word tells us whether substitution
 has preserved the activity of the primary's outer slash.
 
-The [proof counts](../../checks/test_ccg_formalisms.py) for
-`Share` give one derivation of *s right same* and zero for each of the other
-three strings. Does allowing composition of arbitrary degree admit any of the
-other three? To test for the existence of a derivation, we keep the lexicon
-fixed and change the semiring to Boolean.
+The grammar `Share` derives *s right same* once and rejects the other three
+strings. To determine whether composition admits any of those strings, we
+use the same lexicon in the Boolean semiring, which records whether a proof
+exists regardless of how many proofs we can derive.
+[Independent proof counts](../../checks/test_ccg_formalisms.py)
 
 ```qvr
 deduction Share[W = std.semiring.Counting] : Word -> Word [start=S, depth=12]

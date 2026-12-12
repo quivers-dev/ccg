@@ -1,10 +1,10 @@
 # Checking argument and information structure
 
-The [Multiset-CCG chart](word_order.qvr.md) can assign different numbers of
-proofs to different orders of the same three words. Do the proofs also differ
-in their interpretation? To compare them, `result` applies the last argument,
-checks that the argument multiset is empty, and returns the normalized
-meaning.
+The [Multiset-CCG charts](word_order.qvr.md) can assign different numbers of
+proofs to different orders of the same three words. To determine whether
+word order also affects their interpretation, `result` applies the last
+argument and returns the normalized meaning if the argument multiset is
+empty.
 
 ```qvr
 import ccg.multiset as M
@@ -95,11 +95,12 @@ test "identical categories remain distinct, and directional requirements constra
 
 ## Clause boundaries
 
-When two predicates compose, an argument of the embedded predicate can occur
-outside the matrix predicate while still being interpreted as an argument of
-the embedded predicate. Placing that argument in a nested group blocks the
-derivation. The nominal modification case tests a separate restriction on the
-intermediate category in (8c).
+An embedded predicate can take a genitive argument on the far side of the
+matrix predicate if the two predicates [compose](../multiset.qvr.md#composing-across-a-clause-boundary).
+The interpretation assigns the genitive to the embedded predicate. Placing
+its argument in a nested group blocks the derivation. The nominal
+modification case tests a separate restriction on the intermediate category
+in (8c).
 
 ```qvr
 define finish_pair(merged : D.Option[M.Predicate], subject : M.Predicate, genitive : M.Predicate) : D.Option[L.Lambda.Term] !{} =
@@ -132,11 +133,11 @@ test "composition exposes an embedded subject while a nested argument group bloc
 
 ## Ordering categories
 
-The syntax may license a subject in a position where the ordering category
-excludes it, either because it occurs on the wrong side or because its own
-ordering category is incomplete. A position can be skipped only if it has a
-default interpretation. Once two constituents with a common discourse
-category are complete, they can combine by identity.
+Even if the argument structure licenses a subject, the [ordering category](../multiset.qvr.md#information-structure)
+can rule it out if it occurs on the wrong side or has an incomplete ordering
+category of its own. A position can be skipped if it has a default
+interpretation. Once two constituents with a common discourse category are
+complete, they can combine by identity.
 
 ```qvr
 test "a surface step has to satisfy both argument and ordering requirements" =

@@ -1,10 +1,9 @@
 # Minimal pairs for category operations
 
-Two applications of the same combinator can agree in the number of arguments
-they transfer but differ in the order of those arguments or the direction or
-mode of a slash. We compare the resulting categories directly here. The
-[combinator tests](combinators.qvr.md) check which of these results allow a
-chart to derive the goal.
+To check how a combinator orders the arguments it transfers and what
+directions and modes it assigns them, we compare the categories returned by
+the [category operations](../rules.qvr.md). In the [chart tests](combinators.qvr.md),
+a final word selects one of these categories to derive the goal.
 
 ## Three readings of a mixed spine
 
@@ -88,11 +87,11 @@ test "modal control specializes the participating slash and retains all outer sl
 
 ## Sharing and embedding
 
-How closely must the two occurrences of the shared argument in S agree?
-Changing the direction of one slash or the atomic category of one argument
-suffices to block the inference. But a number feature specified on only one
-occurrence carries over to the result, provided the other occurrence lacks a
-conflicting value.
+The two occurrences of the shared argument in S must agree in slash
+direction and in their atomic categories. They can differ in how fully
+specified their features are. A number feature specified on one occurrence
+carries over to the result if the other occurrence has a compatible
+specification.
 
 With marked slashes, S preserves the free outer slash on the primary.
 Substituting a plain or application-only slash for the secondary slash blocks

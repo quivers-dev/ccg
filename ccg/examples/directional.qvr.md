@@ -1,12 +1,11 @@
 # When does a slash become inert?
 
-Can the status of an inner slash depend on the presence of an outer one? In
-[Kuhlmann, Koller and Satta (2015), Example 11,
-(12)–(13)](https://aclanthology.org/J15-2002/), the secondary functor takes
-both arguments to its left, though only the inner slash bears a leftward
-type. The outer slash bears a rightward type, giving rise to the only
-mismatch. Removing that slash should thus change the status of the *inner*
-slash in the result.
+In this example of [crossed composition](../openccg.qvr.md#composition), the
+secondary functor takes both arguments to its left, though the outer slash
+bears a rightward type. This mismatch makes the inner slash inert even
+though its own direction agrees with its type. Removing the outer slash
+should thus restore the activity of the inner slash in the result.
+[Kuhlmann, Koller and Satta (2015), Example 11, (12)–(13)](https://aclanthology.org/J15-2002/)
 
 ```qvr
 import ccg.openccg as O
@@ -63,8 +62,8 @@ test "preference affects crossed B and activity affects application" [numbers=fl
 
 The [independent tests](../../checks/test_ccg_formalisms.py)
 compare grammars allowing composition up to degree one, up to degree two, and
-at any degree. For each sequence of one to four slash directions, we give all
-three grammars the same pair of lexical items. Even the grammar allowing
-arbitrary degree excludes mixed directions. With just two items, we can
-inspect every resulting category before a third expression has a chance to
-combine with it.
+at any degree. We give the grammars the same pair of lexical items and vary
+the secondary category over sequences of one to four slashes. In the grammar
+without a bound on degree, composition still requires those slashes to point
+in a uniform direction. Using a two-word input lets us compare the
+categories the rules derive directly.

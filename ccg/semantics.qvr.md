@@ -1,11 +1,10 @@
 # Meanings for a categorial grammar
 
-A constituent of category `S/NP` can combine with an `NP` to its right to
-form a sentence. What interpretation does this inference assign to the
-sentence? The chart derives the interpretation along with the category, and
-the quotation of a chart item pairs the two in a `Sign`. Since the
-expressions making up each member of this pair are themselves signs, we can
-also recover a category or a lambda term from part of a quotation.
+A constituent of category `S/NP` combines with an `NP` to its right to form a
+sentence, and its interpretation applies to the interpretation of the noun
+phrase. Quoting the result pairs the category and interpretation in a
+`Sign`. The same representation also lets us quote the category or the
+lambda term on its own.
 
 ```qvr
 import grammar as Base
@@ -235,12 +234,13 @@ export define normal_meaning(s : Sign) : D.Option[L.Lambda.Term] !{} =
 
 ## Applying a rule directly to terms
 
-For a secondary functor of arity *n*, composition yields
-`λz₁…zₙ. f (g z₁ … zₙ)` ([Eisner 1996, §2,
-(4)](https://aclanthology.org/P96-1011/)). In
-[Multiset-CCG](multiset.qvr.md), the argument that `g` discharges can occur
-between two groups of unfilled arguments of `f`, either of which may be
-empty. To preserve the correspondence between argument positions and semantic
+A composition of degree *n* transfers *n* arguments from the secondary
+functor, yielding `λz₁…zₙ. f (g z₁ … zₙ)`.
+[Eisner (1996), §2, (4)](https://aclanthology.org/P96-1011/)
+
+In [Multiset-CCG](multiset.qvr.md#composing-across-a-clause-boundary), the
+argument that `g` discharges can occur between two groups of unfilled
+arguments of `f`, either of which may be empty. To preserve the correspondence between argument positions and semantic
 roles, we insert the application of `g` at that position, shifting both
 operands past the new binders.
 
@@ -282,9 +282,10 @@ define abstract_n(k : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
 
 ## Sharing and embedding
 
-What distinguishes S from D is the relation between the arguments of `f` and
-`g`. In S, both functions apply to the same `z`. In D, `f` takes the
-composition of `g` with a third function `h` as its argument.
+In S, both `f` and `g` apply to the same variable `z`. In D, the argument of
+`f` is a function formed by composing `g` with a third function `h`. The
+[derivation tests](examples/derivations.qvr.md#comparing-terms) use a free
+variable in a lexical term to check that the new binders leave it free.
 
 Suppose `g` takes an argument of type `W` and `h` maps `Z` to `W`. For `z` of
 type `Z`, it follows that `g` applies to `h z`, giving the parenthesization

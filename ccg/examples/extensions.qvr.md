@@ -1,10 +1,9 @@
 # Adding a lexicon and a local rule
 
-Suppose we want bare nouns to have the distribution of noun phrases in a
-particular grammar. We can add a rule taking `N` to `NP` to the rules we
-inherit from the library and specify in the lexicon which entries can undergo
-forward or backward raising. The resulting signature and lexicon are common
-to both weighted grammars below.
+To let bare nouns occur in noun phrase positions, we extend the [CCG signature](../../ccg.qvr.md)
+with a rule taking `N` to `NP`. The lexicon specifies which entries can
+undergo forward or backward raising. Two weighted grammars inherit the same
+signature and use the same lexicon.
 
 ```qvr
 import ccg as C
@@ -36,10 +35,9 @@ lexicon Names for Nominals
 
 ## Changing the semiring
 
-What changes when we keep the lexicon fixed but change the semiring? With
-unit weights, `Counting` gives the number of derivations, while `Viterbi`
-gives the log weight of the best derivation. This weight is zero for every
-sentence the grammar derives.
+With unit weights, a parse in `Counting` returns the number of derivations.
+In `Viterbi` it returns the log weight of the best derivation, which is zero
+if the grammar derives the sentence.
 
 ```qvr
 deduction Sentences[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
@@ -89,9 +87,10 @@ expressions gives `(A/H)/D`, which can combine with the third by another
 forward composition of degree two. Combining the last two expressions first
 would require the final composition to have degree three.
 
-At bound two, excluding every forward composition whose primary premise is
-itself the result of forward composition would thus eliminate the only
-available analysis. The degree-sensitive restriction retains it.
+When the degree is bounded at two, the available analysis requires the
+result of forward composition as the primary premise of another forward
+composition. The [degree-sensitive normal form](../normal_form.qvr.md#comparing-charts)
+retains that derivation because both compositions have degree two.
 
 To isolate the effect of this restriction in [Hockenmaier and Bisk (2010),
 §4.1](https://aclanthology.org/C10-1053/), we give both charts the same

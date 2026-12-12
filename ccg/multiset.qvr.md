@@ -51,11 +51,11 @@ export deduction signature Composition
 
 ## Which argument fills which role?
 
-Suppose both arguments of a transitive verb have the same category and either
-can occur on either side of the verb. Identifying the two positions would
-require the two semantic arguments to coincide. By indexing occurrences of a
-category in a list, a proof can instead specify which compatible position a
-particular expression fills.
+The two arguments of a transitive verb can belong to the same category
+without filling the same semantic role. We index occurrences of a category
+in the argument list so that a proof specifies which compatible position
+an expression fills, even if the category and permitted direction are the
+same for both positions. [Two indistinguishable categories](examples/scrambling.qvr.md#multiplicity)
 
 A function may return another function that still requires arguments. In this
 case the arguments of the latter become available only once those of the
@@ -107,10 +107,10 @@ define orient(side : C.Direction, required : D.Option[C.Direction]) : Bool !{} =
 ## Composing across a clause boundary
 
 When a matrix predicate takes a clausal argument, composition can make the
-embedded clause's remaining arguments available in the matrix multiset. How,
-then, do we ensure that the embedded predicate still applies to its own
-arguments? Their [position of substitution](semantics.qvr.md) in the matrix
-term is the position occupied by the embedded clause.
+embedded clause's remaining arguments available in the matrix multiset. In
+the [interpretation of this step](semantics.qvr.md#applying-a-rule-directly-to-terms),
+we apply the embedded predicate to those arguments at the position in the
+matrix term occupied by the embedded clause.
 
 A grammar can also restrict composition by specifying which intermediate
 categories `Y` it admits. The restriction in (8c), for instance, excludes
@@ -243,9 +243,9 @@ information structure must combine the same adjacent constituents ([Hoffman
 1995, §§4–5, Figures 1–2](https://aclanthology.org/E95-1034/)). An ordering
 functor requires a completed argument. When both ordering categories are
 complete and compatible, the identity rule combines their interpretations
-using an operator specified by the grammar. [The
-examples](examples/scrambling.qvr.md) include an attachment that the syntax
-licenses but the ordering categories exclude.
+using an operator specified by the grammar. In the [ordering examples](examples/scrambling.qvr.md#ordering-categories),
+placing the subject on the wrong side blocks attachment even when its
+category satisfies the predicate's argument structure.
 
 ```qvr
 #! The two structures can differ in their heads, though they share the same
