@@ -1,7 +1,22 @@
 # Combinatory categorial grammar
 
-To compare the predictions of two combinatory categorial grammars (CCGs)
-for the same words, we can declare a signature for the categories they share
+The `ccg` package provides rules and proof operations for combinatory
+categorial grammar (CCG). This module defines the chart signatures for
+application, composition, substitution, type raising, and related rules.
+To write a grammar with your own lexical entries, start with the
+[worked extension](ccg/examples/extensions.qvr.md).
+
+The [recursive rules](ccg/spines.qvr.md) extend composition to longer argument
+spines. The [modal](ccg/modal.qvr.md) and [OpenCCG](ccg/openccg.qvr.md) modules
+restrict which slashes can participate, while [Multiset-CCG](ccg/multiset.qvr.md)
+changes how a functor selects its arguments. The
+[normal-form](ccg/normal_form.qvr.md) and [proof](ccg/proof.qvr.md) modules let
+us constrain or check particular derivations, and the
+[semantics module](ccg/semantics.qvr.md) interprets a fragment with lambda terms.
+
+## Writing a CCG
+
+To compare the predictions of two CCGs for the same words, we can declare a signature for the categories they share
 and write a `lexicon` for that signature. Each grammar extends the signature
 with the rules it licenses for adjacent expressions. In the [worked grammars](ccg/examples/extensions.qvr.md),
 we hold the lexical assignments fixed while varying the semiring or the
