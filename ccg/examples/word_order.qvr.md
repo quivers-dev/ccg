@@ -1,17 +1,17 @@
 # A shared lexicon for two Multiset-CCG grammars
 
-In [Hoffman (1995), §§3 and 5.2](https://aclanthology.org/E95-1034/), a
-predicate can combine with its arguments in different orders because we can
-choose which argument to discharge first. For an argument to scramble across
+In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its
+arguments in different orders because the application rules can discharge
+different elements of the multiset first. For an argument to scramble across
 a clause boundary, two predicates may also have to compose before either has
-combined with all its arguments.
+combined with all its arguments. [Hoffman (1995), §§3 and 5.2](https://aclanthology.org/E95-1034/)
 
 ## The inventory
 
-Both `v` and `final` take a nominative and an accusative argument. The two
-verbs differ in that `final` requires both arguments to precede it. In the
-remaining entries, `matrix` takes a clausal argument whose predicate,
-`embedded`, requires a genitive.
+The verbs `v` and `final` both take a nominative and an accusative argument,
+though `final` requires both arguments to precede it. In the other entries,
+`matrix` takes a clausal argument whose predicate, `embedded`, requires a
+genitive.
 
 ```qvr
 import ccg.multiset as M

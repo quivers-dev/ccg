@@ -1,10 +1,10 @@
 # What does a proof establish?
 
-Fixing a proof lets us ask whether the grammar licenses a particular sequence
-of rule choices for a given lexical assignment and, if so, which category and
-interpretation the proof yields. We also check that the proof consumes the
-entire assignment. The [chart examples](extensions.qvr.md) ask how many
-proofs the grammar licenses for a given sequence of words.
+Given a derivation and a lexical assignment, the [proof checker](../proof.qvr.md)
+determines whether the rules apply to the premises as stated and what
+category and interpretation they derive. It also checks that the derivation
+consumes the entire assignment. In the [chart examples](extensions.qvr.md),
+we fix the sequence of words and ask how many proofs the grammar licenses.
 
 ## The local grammar
 
@@ -100,9 +100,9 @@ test "binary direction and complete lexical coverage" =
 ## Distinguishing a lexical entry from a derived category
 
 A lexical entry and an expression derived by raising can have the same
-category and interpretation. Constraint 5 of [Hockenmaier and Bisk (2010),
-§4.2](https://aclanthology.org/C10-1053/) distinguishes the two on the basis
-of their derivational histories. Only the latter has undergone raising.
+category and interpretation. The [history of the premise](../normal_form.qvr.md#tracking-degree-and-origin)
+distinguishes them for purposes of constraint 5, which restricts the use of
+the result of type raising. [Hockenmaier and Bisk (2010), §4.2](https://aclanthology.org/C10-1053/)
 
 ```qvr
 test "the same raised shape can be lexical or derived" =
@@ -259,10 +259,9 @@ secondary premise of the form `(b/c)\a` or `((b/c)/b)\a` preserves the
 derivation of `aabbcc` given here and blocks the corresponding derivation of
 `ababcc`.
 
-The comparison establishes which of these two proofs survives the
-restriction. Establishing equivalence between the language of the restricted
-grammar and the intended language would require considering all possible
-derivations.
+The comparison concerns these two proofs. A proof that the restricted
+grammar generates the intended language would require a separate argument
+about the set of strings it derives.
 
 ```qvr
 # At n = 2, hold the lexical assignments in Kuhlmann, Koller and Satta

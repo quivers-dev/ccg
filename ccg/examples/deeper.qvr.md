@@ -2,13 +2,13 @@
 
 The last word, `check`, requires a functor with four arguments whose slashes
 alternate in direction. To derive this category, we need a composition of
-degree four, exceeding the bound of three in the finite schemata.
+degree four. We use the [recursive chart](../spines.qvr.md) because the
+[finite schemata](../../ccg.qvr.md) stop at degree three.
 
-The test budget includes the unary steps that remove and restore the
-arguments. Each step decreases either the number of slashes left to inspect
-or the number of stack entries left to restore. Since the chart checker
-treats these steps as potential cycles, we set the tolerance to zero to
-require exact convergence.
+The chart checker treats the unary rules as potential cycles. Each
+application of these rules, though, consumes either a slash on the secondary
+functor or a stack entry, so we set the tolerance to zero and allow enough
+iterations to remove and restore the four arguments.
 
 ```qvr
 import ccg.spines as R
@@ -80,8 +80,8 @@ test "a primary argument with two slashes is lifted in either direction" [number
 When `p` and `g` compose at degree three, the innermost slash changes from
 free to harmonic, while the two outer slashes retain their stars. In the D
 derivation, the two embedded slashes require different permissions. Thus
-`fun`, with its free slash, combines with `inner`, while neither `h` nor `x`
-can do so.
+`fun` combines with `inner` because its free slash licenses both lifts, as
+required by the [modal rules for D](../modal.qvr.md#d-and-type-raising).
 
 ```qvr
 deduction Marked[W = std.semiring.Counting] : Word -> Word [start=S, depth=16, tolerance=0.0]

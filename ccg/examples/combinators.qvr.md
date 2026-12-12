@@ -1,11 +1,12 @@
 # Which combinations reach the chart goal?
 
-Several categories might allow a parse to continue after the first two
-words combine. To distinguish these possibilities, we add a third word that
-takes a functor of the expected category as its argument. Changing the order
-of the arguments or the direction or mode of a slash can then affect whether
-we derive `S`. Counting proofs also allows us to detect a rule schema
-instantiated twice for the same pair of premises.
+To check the category yielded by a combinator, we add a third word that
+selects a functor of that category. Changing the order of the functor's
+arguments or the direction or mode of one of its slashes can thus prevent
+the grammar from deriving `S`. Counting derivations also lets us distinguish
+one use of a rule from two identical instances licensed by different
+schemata. The two grammars inherit rules from the [unmarked chart](../../ccg.qvr.md)
+and the [four-mode chart](../modal.qvr.md), respectively.
 
 ```qvr
 # The last word selects the category that the first two words should derive.
@@ -92,8 +93,10 @@ The mixed instances of [Eisner (1996), §2,
 composition and three in backward composition. Adding these instances to the
 grammar should leave the number of proofs for the wholly forward case at one.
 
-The next comparison turns on whether the two functors share an argument, as
-in S, or one of them takes a function as its argument, as in D.
+In substitution (S), both premises require the same argument. In D,
+combining with the secondary functor changes the result of the argument
+sought by the primary, while leaving that argument's own requirements in
+place. The tests vary the categories to check both inferences.
 
 ```qvr
 test "mixed slashes preserve direction, and homogeneous spines occur once" [numbers=float64] =

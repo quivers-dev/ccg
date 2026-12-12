@@ -1,11 +1,10 @@
 # Directional slash types and inertness
 
-In the version of **O-CCG** defined by [Kuhlmann, Koller and Satta
-(2015), §4.1, Figures 14–15](https://aclanthology.org/J15-2002/), a slash
-can specify a preferred direction independently of the side on which the
-functor takes its argument. The table gives the combinations each mode
-licenses. Of the six modes that license crossed composition, four also
-specify a preference for one direction or the other.
+In **O-CCG**, a slash can specify a preferred direction independently of the
+side on which the functor takes its argument. The table gives the
+combinations licensed by each mode, including four modes that license
+crossed composition and specify a preferred direction.
+[Kuhlmann, Koller and Satta (2015), §4.1, Figures 14–15](https://aclanthology.org/J15-2002/)
 
 Whether a slash can be eliminated depends further on its *activity*. Only
 active slashes can be eliminated, though composition can transfer an inert
@@ -60,10 +59,10 @@ to its type. The chart records `Aligned` as long as all the slashes examined
 so far agree with their types. A mismatch on the primary slash alone suffices
 to begin in `Conflict`.
 
-In `Inspect`, the slash with direction `e` groups this information with the
-category the primary requires and the stack of arguments already examined.
-Each entry on the stack contains an `End` marking where the result category
-will go.
+The `Inspect` item records this information along with the category the
+primary requires and the arguments already examined. An `End` in each stack
+entry marks where we will insert the result category when restoring the
+corresponding argument.
 
 ```qvr
 export deduction signature Schema
@@ -84,12 +83,12 @@ export deduction signature Schema
     rule finish : Restore(I, J, X, F, End) |- span(I, J, X)
 ```
 
-A mismatch on a single slash in crossed composition makes *all* transferred
-slashes inert, including those examined before the mismatch. Thus the chart
-must finish inspecting the arguments before it can restore the slashes. Each
-slash retains its type, and any slash that was already inert remains so. The
-[counterexample to prefix closure](examples/directional.qvr.md) turns on what
-happens to a second slash whose own direction agrees with its type.
+In crossed composition, a single mismatch makes the entire sequence of
+transferred slashes inert, so the chart finishes inspecting the arguments
+before restoring the slashes. It retains the modes and preserves any inert
+status already present. In the [directional examples](examples/directional.qvr.md),
+removing the mismatched slash changes the activity of the other slash, even
+though that slash agrees with its own type.
 
 ## Choosing a degree bound
 
@@ -131,8 +130,10 @@ matcher](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41
 the branch for `PermutativeLeft` accepts `APLeft` and rejects `Permutative`
 when [the lexical mode is checked against the rule
 mode](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/BasicArg.java#L74-L76).
-We follow the implementation for crossed S, allowing `CrossRight` and
-excluding `CrossLeft`, and the published table for crossed B.
+For crossed S we use the implementation's conditions, which admit
+`CrossRight` and exclude `CrossLeft`. For crossed B both modes license the
+combination, as in the published table. The [substitution examples](examples/opensubstitution.qvr.md)
+vary mode and activity independently.
 
 For either premise, `Eligible` records the combinations licensed by the outer
 slash along with its original marking. Once `RightS` or `LeftS` has checked

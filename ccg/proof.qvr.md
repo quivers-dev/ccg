@@ -1,15 +1,11 @@
 # Checking a derivation
 
-Suppose we fix the order in which the rules apply in a derivation. Which
-assignments of categories to the words license that derivation, and what
-interpretation does each yield?
-
-A lexical assignment pairs the category of each word with a lambda term. Each
-time we encounter `Word` in checking a proof, we take the next pair in the
-lexical assignment. Changing the category we assign to a single word can thus
-make a proof fail even if we leave every rule application in place. In the
-[derivation tests](examples/derivations.qvr.md), we also hold the lexical
-assignment fixed and vary the rules.
+Given a derivation, which assignments of categories to the words license it,
+and what interpretation does each assignment yield? For a `Word` in the
+proof, the checker reads the next pair of a category and a lambda term from
+the lexical assignment. Changing the category assigned to a single word can
+thus prevent a rule in the proof from applying. The [derivation tests](examples/derivations.qvr.md)
+also hold the lexical assignment fixed and vary the rules.
 
 ```qvr
 # Each leaf consumes one lexical sign. The rule at each internal node
@@ -49,12 +45,16 @@ family Result : Type
 In a backward combination, the primary functor occurs to the right of its
 argument. To state restrictions on the primary functor independently of where
 it occurs, we pass its category first to the grammar's permission function.
-This function can, for instance, restrict the degree of composition, require
-a particular target, or admit only harmonic instances of B or S.
+In the [local grammar](examples/derivations.qvr.md#the-local-grammar), for
+instance, the permission function allows backward crossed composition if
+the targets of the two premises agree.
 
-A step must satisfy both these restrictions and the [normal-form
-policy](normal_form.qvr.md), which can distinguish two constituents of the
-same category by how they were derived.
+The permission function can inspect the categories and rule, and the
+[normal-form policy](normal_form.qvr.md) can further distinguish two
+premises of the same category by how they were derived. If both checks pass,
+the checker uses the [category operations](rules.qvr.md) and the
+[rules on terms](semantics.qvr.md#applying-a-rule-directly-to-terms) to derive
+the conclusion.
 
 With punctuation, the function receives the category of the expression to
 which the mark attaches, followed by the category of the mark itself. The
@@ -125,9 +125,9 @@ define combine(spine : R.Spine, policy : N.Policy, permit : N.History * C.Catego
 
 ## Consuming the lexical assignment
 
-In addition to its conclusion, each subtree returns the portion of the
-lexical assignment that remains to be read. For conjunction, the first word
-left over after checking the left conjunct is the coordinator. Once the
+Checking a subtree returns its conclusion and the part of the lexical
+assignment it did not consume. For conjunction, this remainder begins with
+the coordinator after we check the left conjunct. Once the
 categories of the two conjuncts unify, the permission function checks whether
 the coordinator can conjoin expressions of the resulting category. The
 coordinator then applies to their meanings in left-to-right order.
@@ -226,11 +226,10 @@ define replay(changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, 
 
 ## Reading the result
 
-The checker accepts a proof only if it consumes the entire assignment. Since
-a proof of a noun phrase can meet this condition just as well as a proof of a
-sentence, use `grammar.sign.category` to check for a particular conclusion.
-To compare interpretations up to normalization, use
-`grammar.sign.normal_meaning`.
+The checker requires the proof to consume the entire assignment. A proof of
+a noun phrase can satisfy this condition, so use `grammar.sign.category` if
+you also want to verify that the conclusion is a sentence. To compare
+interpretations up to normalization, use `grammar.sign.normal_meaning`.
 
 If the grammar allows unary type changes, pass the list of conversions to
 `check_with_changes`. Calling `check` amounts to taking this list to be

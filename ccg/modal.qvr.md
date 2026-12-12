@@ -1,16 +1,15 @@
 # Slash modalities
 
-All four slash types in
-[Baldridge and Kruijff (2003), §4](https://aclanthology.org/E03-1036/) admit
-application. They differ in whether they also admit harmonic composition
-(`Harmonic`), crossed composition (`Crossed`), both (`Free`), or neither
-(`Star`).
+The four slash types all admit application. `Harmonic` and `Crossed` also
+admit the corresponding form of composition, while `Free` admits both and
+`Star` restricts the functor to application.
+[Baldridge and Kruijff (2003), §4](https://aclanthology.org/E03-1036/)
 
-For two functors to compose, each of the participating slashes must license
-the same rule. Thus a primary functor with a free slash can undergo either
-kind of composition, but it cannot compose with a secondary functor whose
-participating slash bears a `Star`. The resulting slash takes the mode of the
-rule.
+Composition requires the two participating slashes to license the same
+rule. Thus even if the primary slash is free, `Star` on the participating
+slash of the secondary functor blocks composition. When both slashes license
+a rule, the resulting slash bears its mode. The [combinator tests](examples/combinators.qvr.md#testing-permissions-on-the-two-premises)
+vary the mode on one premise and check the mode on the result.
 
 ```qvr
 # Even when both slashes are free, the resulting slash bears the mode of the
@@ -43,12 +42,12 @@ export deduction signature ModalComposition
 
 ## Generalized composition
 
-In a composition of degree two, which of the secondary functor's two slashes
-must license the rule? Following [Kuhlmann, Koller and Satta (2010), §4.1,
-Figure 4](https://aclanthology.org/P10-1055/), we check the innermost
-transferred slash and preserve the direction and mode of the outer one. The
-[category operations](rules.qvr.md) allow two further ways of classifying
-such a composition.
+In composition of degree two, we check the innermost transferred slash and
+preserve the direction and mode of the outer one. [Kuhlmann, Koller and Satta (2010), §4.1, Figure 4](https://aclanthology.org/P10-1055/)
+
+The [category operations](rules.qvr.md) provide two other criteria for
+classifying a composition whose transferred slashes point in different
+directions.
 
 ```qvr
 export index ModalDir = ModeFwd | ModeBwd
@@ -134,9 +133,9 @@ export deduction signature ModalRaising
 
 In a reified category, `"*"`, `"diamond"`, `"cross"`, and `"."` represent
 `Star`, `Harmonic`, `Crossed`, and `Free`, respectively. The unmarked
-calculus uses plain slashes throughout. A step in which one participating
-slash is marked and the other plain thus fails the local check. This check
-says nothing about the well-formedness of slashes elsewhere in the lexicon.
+calculus uses plain slashes throughout. The local operation checks whether the two participating slashes are both
+plain or both marked and admit the step. A grammar with additional
+restrictions on other slashes must enforce those restrictions separately.
 
 ```qvr example
 let free = C.Restricted(".")

@@ -1,12 +1,10 @@
 # Composing over a variable number of slashes
 
-For a composition of degree *n*, [Eisner (1996), §2,
-(4)](https://aclanthology.org/P96-1011/) allows each of the *n* transferred
-slashes to point in either direction. The [finite schemata](../ccg.qvr.md)
-instantiate these choices in advance. Here we determine the degree in the
-course of combining two constituents, so that a grammar can admit arbitrarily
-many transferred arguments, subject to the chart depth available for
-representing categories and intermediate items.
+In a composition of degree *n*, each of the *n* transferred slashes can
+point in either direction. The [finite schemata](../ccg.qvr.md#mixed-directions)
+instantiate the available combinations in advance. By determining the degree
+as we combine two constituents, we can allow any number of transferred
+arguments that the chart depth permits. [Eisner (1996), §2, (4)](https://aclanthology.org/P96-1011/)
 
 The termination check treats the unary steps that remove and restore
 arguments as potential cycles. The [counting
@@ -65,11 +63,11 @@ export deduction signature RecursiveComposition
 ## Modal B
 
 The last slash removed from the secondary category is the innermost of those
-transferred to the result. We can thus check the permissions on the primary
-slash and the slash at the top of the stack, as in [Kuhlmann, Koller and
-Satta (2010), §4.1, Figure 4](https://aclanthology.org/P10-1055/),
-independently of the directions and modes of the remaining slashes. A `Star`
-on an outer slash, for instance, survives the composition unchanged.
+transferred to the result. In the [four-mode calculus](modal.qvr.md#generalized-composition),
+the primary slash and this innermost slash determine which rule applies. A
+`Star` on an outer slash, for instance, survives composition because that
+slash is transferred without entering into the mode check.
+[Kuhlmann, Koller and Satta (2010), §4.1, Figure 4](https://aclanthology.org/P10-1055/)
 
 ```qvr
 export deduction signature RecursiveModalComposition
@@ -94,9 +92,10 @@ counts the arguments transferred *within* the argument of the primary
 functor. The secondary functor still contributes a single slash.
 
 For instance, combining `X/((Y/Z)\V)` with `Y/W` gives `X/((W/Z)\V)`, with
-the interpretation `λh. f (λv z. g (h v z))`. The chart records the outer
-slash of the result in `Emit` until it has reconstructed the embedded
-argument. Requiring at least one entry on the stack rules out degree zero.
+the [interpretation](semantics.qvr.md#sharing-and-embedding) `λh. f (λv z. g (h v z))`.
+The chart records the outer slash of the result in `Emit` until it has
+reconstructed the embedded argument. Requiring at least one entry on the
+stack rules out degree zero.
 
 ```qvr
 export deduction signature LiftedDistribution

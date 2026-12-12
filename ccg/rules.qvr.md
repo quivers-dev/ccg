@@ -1,16 +1,14 @@
 # Operations on categories
 
-Does combining `X/Y` with `(Y/Z)\W` count as harmonic composition? The slash
-taking `Z` points in the same direction as the primary slash, but the one
-taking `W` points in the opposite direction. [Kuhlmann, Koller and Satta
-(2010), §4.3](https://aclanthology.org/P10-1055/) discuss what turns on this
-distinction.
+In combining `X/Y` with `(Y/Z)\W`, the slash taking `Z` points in the same
+direction as the primary slash, while the slash taking `W` points in the
+opposite direction. The classification of this step depends on which
+transferred slashes we consider. [Kuhlmann, Koller and Satta (2010), §4.3](https://aclanthology.org/P10-1055/)
 
-On the `Innermost` reading, the direction of the slash taking `Z` suffices to
-classify the step as harmonic. On the `AnyOpposite` reading, the slash taking
-`W` suffices to classify it as crossed. The package also provides a symmetric
-restriction, `Uniform`, which excludes the step by requiring all transferred
-slashes to point the same way, for either direction of the primary slash.
+`Innermost` classifies the step as harmonic because the slash taking `Z` agrees
+with the primary slash. `AnyOpposite` classifies it as crossed because the
+slash taking `W` points the other way. `Uniform` requires the transferred
+slashes to share a direction, so it excludes the step. [Category tests for all three policies](examples/conformance.qvr.md#three-readings-of-a-mixed-spine)
 
 ```qvr
 # The operations on categories can be checked independently of the meanings
@@ -68,8 +66,8 @@ To test a composition of degree `n`, we remove the outermost `n` arguments of
 the secondary functor and check that what remains agrees with the category
 sought by the primary. Restoring those arguments to the primary's result
 preserves their order and the modes of the outer slashes. The
-[chart](../ccg.qvr.md) instantiates mixed combinations through degree three,
-whereas the operation here takes the degree as an argument.
+[chart](../ccg.qvr.md#mixed-directions) instantiates mixed combinations
+through degree three. The category operation takes the degree as an argument.
 
 ```qvr
 #! In B^n, the innermost transferred slash participates in the mode check and
@@ -139,10 +137,10 @@ result bears their unification. In the [modal variant](modal.qvr.md), all
 three slashes must license substitution, and the result retains the mode of
 the primary's outer slash.
 
-In D, the direction of the embedded slash in the result depends on the
-argument of the primary functor. The [failed
-instances](examples/conformance.qvr.md) isolate the contribution of a single
-direction or permission to the availability of these rules.
+In D, the direction of the embedded slash in the result comes from the
+argument of the primary functor. To check the restrictions on S and D, the
+[category tests](examples/conformance.qvr.md#sharing-and-embedding) change a
+single direction or mode while keeping the other parts of the premises fixed.
 
 ```qvr
 #! Both occurrences of the shared argument must unify, and the slashes taking

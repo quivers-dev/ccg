@@ -35,12 +35,12 @@ export deduction signature NormalForm
 
 ## Tracking degree and origin
 
-Once the grammar bounds the degree of composition, knowing which direction a
-functor takes its argument in may be insufficient to determine whether the
-functor can serve as a primary premise. The category alone can also leave
-open how an expression was derived. For instance, a lexical entry and the
-result of type raising can both have category `T/(T\X)`. The [proof
-checker](proof.qvr.md) recovers the relevant history from the derivation.
+When the grammar bounds the degree of composition, whether a functor can
+serve as the primary premise may depend on the degree of a preceding step as
+well as its direction. The category can also leave its origin open. For
+instance, a lexical entry and the result of type raising can both have
+category `T/(T\X)`, so the [proof checker](proof.qvr.md#licensing-a-binary-step)
+uses the rule that derived the premise.
 
 ```qvr
 #! Record the last rule used to derive the category. A lexical quantifier can
@@ -88,10 +88,10 @@ define active(h : History) : Bool !{} =
 ## Local restrictions
 
 The grammar determines the degree bound independently of the policy for
-selecting a normal form. `All` accepts every well-formed degree, while
-`Eisner` imposes the directional restriction and its extension to S in (18).
-`Bounded` imposes constraints 1–3 of [Hockenmaier and Bisk (2010),
-§4.1](https://aclanthology.org/C10-1053/).
+selecting a normal form. `All` accepts any well-formed application of a rule.
+`Eisner` imposes the directional restriction and its extension to S in (18),
+and `Bounded` distinguishes previous steps by degree, implementing
+constraints 1–3. [Hockenmaier and Bisk (2010), §4.1](https://aclanthology.org/C10-1053/)
 
 For grammars with type raising, `BoundedRaising` adds constraints 4–6 in §4.2
 and the restriction in §2 on crossing into an argument raised in the opposite
@@ -99,10 +99,11 @@ direction. It also fixes the relative order in which initial and final
 punctuation attach.
 
 Under `Inert`, the result of positive-degree B, S, or D cannot immediately
-serve as the primary functor in application, composition, S, or D. We
-implement this local restriction from [Hoyt and Baldridge (2008), §§4.2–4.3,
-(43)–(46), (54)–(57)](https://aclanthology.org/P08-1038/) without
-reconstructing a type-logical proof.
+serve as the primary functor in application, composition, S, or D. The
+implementation checks the rule most recently applied to the premise, giving
+the local effect of the restriction on the type-logical proof. The inert
+status of a [slash in O-CCG](openccg.qvr.md) is a separate property of the
+category. [Hoyt and Baldridge (2008), §§4.2–4.3, (43)–(46), (54)–(57)](https://aclanthology.org/P08-1038/)
 
 ```qvr
 #! Pass the primary premise first, even when it occurs on the right.
@@ -180,11 +181,10 @@ eliminate the only available derivation. To retain it, `BoundedTwo`
 distinguishes degrees one and two where `GeneralizedNormalForm` records only
 the direction.
 
-This dependence on the degree bound is one reason the uniqueness result for
-pure CCG does not extend straightforwardly to grammars with arbitrary rule
-restrictions. The equivalence-class parser that [Eisner (1996),
-§5](https://aclanthology.org/P96-1011/) proposes for restricted grammars is
-outside the scope of this module.
+A degree bound can thus block the bracketing preferred in pure CCG while
+permitting another. Eisner proposes a parser that groups derivations into
+equivalence classes for restricted grammars. `BoundedTwo` only checks the
+rule history of each premise in a chart. [Eisner (1996), §5](https://aclanthology.org/P96-1011/)
 
 ```qvr
 # The same degree-two rules yield the same category under both policies,

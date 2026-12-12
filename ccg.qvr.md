@@ -1,12 +1,11 @@
 # Combinatory categorial grammar
 
-Which constituents can we derive from a particular sequence of lexical
-categories? To compare the predictions of two combinatory categorial grammars
-(CCGs) for the same sequence, we can declare a signature for the categories
-they share and a `lexicon` for that signature. Each grammar then extends the
-signature with the rules it licenses for adjacent expressions. [A worked
-comparison](ccg/examples/extensions.qvr.md) illustrates how to hold the
-lexical assignments fixed.
+To compare the predictions of two combinatory categorial grammars (CCGs)
+for the same words, we can declare a signature for the categories they share
+and write a `lexicon` for that signature. Each grammar extends the signature
+with the rules it licenses for adjacent expressions. In the [worked grammars](ccg/examples/extensions.qvr.md),
+we hold the lexical assignments fixed while varying the semiring or the
+restrictions on composition.
 
 ## Composition
 
@@ -65,8 +64,9 @@ Each transferred slash in [Eisner (1996), §2,
 independently of the others. Thus `X/Y` can combine with `(Y/U)\V` to yield
 `(X/U)\V`. Since `Composition` already licenses the cases in which all the
 slashes point the same way, we require at least two of the directions to
-differ in the rules added here. This prevents a grammar that counts proofs
-from counting a homogeneous instance twice.
+differ in the rules added here. This ensures that the chart counts a homogeneous instance once. The
+[recursive chart](ccg/spines.qvr.md) also admits compositions of higher
+degree.
 
 ```qvr
 #! Add the mixed cases at degrees two and three to the homogeneous instances
@@ -168,10 +168,11 @@ left or from the right, respectively.
 | `Y/W WΓ` | `X/(YΓ) Y/W ⇒ X/(WΓ)` | `WΓ X\(YΓ) ⇒ X\(Y/W)` |
 | `WΓ Y\W` | `X/(YΓ) WΓ ⇒ X/(Y\W)` | `Y\W X\(YΓ) ⇒ X\(WΓ)` |
 
-The reassociation in each cell concerns a particular composition followed by
-application. This local equivalence does not establish a normal form for
-arbitrary grammars. In fact, a grammar that also admits ordinary B can again
-assign two analyses to the same sequence of words.
+Each prediction rebrackets a particular instance of composition followed
+by application. A grammar admitting both the prediction and ordinary B can
+assign two analyses to the same sequence, as the [proof counts](ccg/examples/prediction.qvr.md#reintroducing-ordinary-composition)
+show. Whether a grammar selects a single analysis depends on its
+restrictions on other rules as well.
 
 `GeneralizedPrediction` allows Γ to contain one to three arguments. To change
 this bound or restrict the direction of the slashes, extend
@@ -186,12 +187,10 @@ export deduction signature GeneralizedPrediction
 
 ## Choosing the premises
 
-Does the coordinator form a constituent with the right conjunct? The binary
-analysis in [Hockenmaier and Bisk (2010),
-§2](https://aclanthology.org/C10-1053/) assigns this constituent the
-intermediate status represented here by `Pending`, indicating that it still
-requires a left conjunct. The ternary analysis combines all three expressions
-in a single step. A grammar should choose one of these analyses.
+In the binary analysis, the coordinator first combines with the right
+conjunct to form a constituent, which `Pending` marks as still requiring a
+left conjunct. The ternary rule combines all three expressions in a single
+step. Choose one analysis when writing the grammar. [Hockenmaier and Bisk (2010), §2](https://aclanthology.org/C10-1053/)
 
 To restrict the possible targets of type raising, a grammar can specify a
 local rule that relates a source category to a target, taking into account
