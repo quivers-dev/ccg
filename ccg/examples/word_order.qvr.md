@@ -94,8 +94,7 @@ application can derive the embedded clause. In *g a embedded matrix*, the
 matrix subject separates the genitive from the verb that requires it, forcing
 the two verbs to compose, and only the grammar with composition derives the
 string. The genitive cannot satisfy either of the matrix verb's original
-requirements, so omitting the embedded verb leaves the string underivable in
-both grammars.
+requirements, so *a g matrix* has no derivation even with composition.
 
 ```qvr
 test "composition transfers the embedded argument into the matrix multiset" [numbers=float64] =
