@@ -244,3 +244,11 @@ test "an unresolved analysis reports the first problem and is equivalent to noth
     expect not A.equivalent(short, short)
     expect not A.equivalent(good, unread)
 ```
+
+The [inspection examples](inspection.qvr.md) give the intermediate signs of
+proofs like these, and the [derivation tests](derivations.qvr.md) vary the
+grammar's restrictions on them.
+
+## References
+
+- Steedman, M. (1987). Combinatory grammars and parasitic gaps. *Natural Language and Linguistic Theory*, 5(3), 403–439. [doi:10.1007/BF00134555](https://doi.org/10.1007/BF00134555)
