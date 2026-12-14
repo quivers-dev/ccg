@@ -54,7 +54,7 @@ test "a contrary outer slash changes the status of both transferred slashes" [nu
 
 With `wrong` as the primary, the mismatch comes from the primary slash
 itself, a forward slash whose type prefers the left. Even the shorter
-secondary premise now yields an inert slash in the result. The constituent
+secondary premise then yields an inert slash in the result. The constituent
 bearing that slash can serve as the argument of `minus`, though it cannot
 itself apply. Compare `app` and `blocked`, which differ only in the activity
 of the slash and of which only the first applies to its argument.

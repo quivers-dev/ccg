@@ -40,7 +40,7 @@ outward, and let $d$ be the direction of the primary slash.
 - `AnyOpposite` classifies the step as crossed just in case $e_k \ne d$ for
   some $k$. The example is crossed, because the slash taking $W$ points the
   other way.
-- `Uniform` classifies as `Innermost` does and additionally requires
+- `Uniform` classifies as `Innermost` does and also requires
   $e_1 = \cdots = e_n$. It excludes the example.
 
 The [category tests](examples/conformance.qvr.md#three-readings-of-a-mixed-spine)

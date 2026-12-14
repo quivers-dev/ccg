@@ -25,12 +25,12 @@ that governs its information structure.
 ## Categories and rules
 
 A category of Multiset-CCG has the form $X \lbrace Y_1, \ldots, Y_k \rbrace$,
-where $X$ is the result and each $Y_j$ is an argument that may additionally
+where $X$ is the result and each $Y_j$ is an argument that may also
 be marked as required on the left or on the right. A transitive verb whose
 arguments are free in order is thus
 $S \lbrace NP_{nom}, NP_{acc} \rbrace$. Writing $\uplus$ for multiset union,
 application discharges any one member of the multiset, and composition
-additionally passes on the arguments that the secondary functor still
+also passes on the arguments that the secondary functor still
 lacks:
 
 $$\frac{X(\Gamma \uplus \lbrace Y \rbrace) \qquad Y}{X \Gamma} \qquad\qquad \frac{X(\Gamma \uplus \lbrace Y \rbrace) \qquad Y \Delta}{X(\Gamma \uplus \Delta)}$$

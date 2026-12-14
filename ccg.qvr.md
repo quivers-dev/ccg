@@ -382,7 +382,8 @@ show that a grammar which must use its rules without such restrictions
 generates strictly fewer languages, and
 [Kuhlmann, Koller, and Satta (2015)](https://doi.org/10.1162/COLI_a_00219)
 show that versions of the formalism which confine all variation to the
-lexicon remain strictly less powerful than tree-adjoining grammar. The
+lexicon remain strictly weaker in generative capacity than tree-adjoining
+grammar. The
 signatures here thus leave three choices to the grammar: (i) the maximum
 degree, through a bound such as `Composition[n <= 2]`; (ii) the directions
 of the transferred slashes; and (iii) restrictions on the premises, through

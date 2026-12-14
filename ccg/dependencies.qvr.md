@@ -373,7 +373,7 @@ rejection reports the same [problem](proof.qvr.md#inspecting-a-proof) that
 the inspector reports for the original assignment.
 
 `analyze` takes the arguments of [`check`](proof.qvr.md#reading-the-result),
-and `analyze_with_changes` additionally takes the grammar's list of
+and `analyze_with_changes` also takes the grammar's list of
 conversions. The meanings in the assignment are ignored, so the same call
 serves a grammar whose lexical meanings are placeholders.
 
