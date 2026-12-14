@@ -1,10 +1,75 @@
 # Meanings for a categorial grammar
 
-A constituent of category `S/NP` combines with an `NP` to its right to form a
-sentence, and its interpretation applies to the interpretation of the noun
-phrase. Quoting the result pairs the category and interpretation in a
-`Sign`. The same representation also lets us quote the category or the
-lambda term on its own.
+What does a derivation mean? In a categorial grammar the answer is fixed by
+the derivation itself. Each category corresponds to a semantic type, each
+combinatory rule to an operation on meanings of those types, and the meaning
+of a constituent is obtained by applying the operation for the rule that
+derived it to the meanings of its parts
+([Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)). A
+constituent of category $S/NP$, for instance, combines with an $NP$ to its
+right to form a sentence, and its interpretation applies to the
+interpretation of the noun phrase.
+
+This module provides that correspondence in two forms. The first is a set of
+chart signatures whose items pair a category with a meaning, so that a parse
+builds both at once. The second is a set of operations that apply the
+interpretation of a rule directly to
+[lambda terms](https://quivers.dev/reference/qvr/object-languages/), which
+the [proof checker](proof.qvr.md) and
+[Multiset-CCG](multiset.qvr.md) use when they replay one derivation. We
+begin with the terms for the combinators, turn to the chart signatures and
+the quotation of their items as signs, and end with the operations on terms.
+
+## The combinators as lambda terms
+
+Let $\tau$ map each atomic category to a base type and each functor to a
+function type, ignoring the direction of the slash:
+
+$$\tau(X/Y) = \tau(X\backslash Y) = \tau(Y) \to \tau(X).$$
+
+Under the
+[Curry-Howard correspondence](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence),
+a derivation of category $X$ is then a term of type $\tau(X)$ in the
+[simply typed lambda calculus](https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus),
+and each rule contributes a closed term, its *combinator*. Writing $f$ for
+the meaning of the primary premise and $g$ for that of the secondary, the
+rules of the [chart](../ccg.qvr.md#categories-and-rules) have the following
+interpretations.
+
+| Rule | Premises | Conclusion |
+| --- | --- | --- |
+| Application | $X/Y : f \quad Y : a$ | $X : f\ a$ |
+| Composition | $X/Y : f \quad Y/Z : g$ | $X/Z : \lambda z.\ f\ (g\ z)$ |
+| Type raising | $X : a$ | $T/(T\backslash X) : \lambda p.\ p\ a$ |
+| Substitution | $(X/Y)/Z : f \quad Y/Z : g$ | $X/Z : \lambda z.\ f\ z\ (g\ z)$ |
+| D | $X/(Y/Z) : f \quad Y/W : g$ | $X/(W/Z) : \lambda h.\ f\ (\lambda z.\ g\ (h\ z))$ |
+
+Composition, type raising, and substitution are the combinators that the
+CCG literature, following
+[combinatory logic](https://en.wikipedia.org/wiki/Combinatory_logic), writes
+as $\mathbf{B} = \lambda f g z.\ f\ (g\ z)$,
+$\mathbf{T} = \lambda a p.\ p\ a$, and
+$\mathbf{S} = \lambda f g z.\ f\ z\ (g\ z)$. The interpretation of a rule
+does not depend on the directions of its slashes, so the backward and
+crossed variants of each rule share the term given for the forward harmonic
+one. At degree $n$, composition abstracts over all the arguments that the
+secondary functor still lacks:
+
+$$\mathbf{B}^n = \lambda f  g  z_n \ldots z_1.\ f\ (g\ z_n \cdots z_1),$$
+
+where $z_n$ is the argument of the outermost transferred slash and thus the
+first that the result receives
+([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)).
+
+## Signs
+
+A chart that builds meanings alongside categories needs a single type for
+what it derives. `Sign` serves this purpose. Its values represent a
+category, a meaning, or an item pairing the two, and
+[deriving `Quote`](https://quivers.dev/reference/qvr/meta-and-deriving/)
+for a signature lets a program read a chart item back as a `Sign`. The two
+quotations below cover, respectively, items whose meanings combine by
+application alone and items whose meanings also contain abstractions.
 
 ```qvr
 import grammar as Base
@@ -54,12 +119,18 @@ meta define binding_quote : Morph !{} =
 
 ## Extending the chart
 
-Whether the functor precedes or follows its argument, the interpretation of
-application is `App(F, A)`, where `F` is the interpretation of the functor.
+A chart item has the form `span(I, J, X, M)`, where `M` is the meaning of
+the constituent of category `X`. Whether the functor precedes or follows its
+argument, the interpretation of application is `App(F, A)`, where `F` is the
+interpretation of the functor.
+
 If a lexical entry or a combinator introduces a lambda abstraction, the
-grammar also needs `Binding`. In homogeneous composition, for instance, the
+grammar also needs `Binding`, which
+[`grammar.sign`](https://github.com/quivers-dev/grammar/blob/main/grammar/sign.qvr.md)
+provides for abstraction in a deduction. In composition, for instance, the
 result binds one variable for each argument transferred from the secondary
-functor.
+functor, as $\mathbf{B}^n$ requires. The signatures instantiate degrees one
+through three, with all transferred slashes pointing the same way.
 
 ```qvr
 #! The signature includes the sentence category, the two slashes, and chart
@@ -115,11 +186,19 @@ export deduction signature Composition
 
 ## Interpreting a quotation
 
-Since quotations of categories and of meanings have the same type, the two
-projections return options. For instance, the interpretation of `Bound(0)`
-depends on whether it occurs within an abstraction. More generally, a de
-Bruijn index `k` must be nonnegative and strictly less than the number of
-enclosing abstractions.
+Since quotations of categories and of meanings have the
+same type, the two projections return options: `sign_category` recovers a
+category from a sign built with `Atom`, `Over`, and `Under`, and `meaning`
+recovers a term from one built with `Atom`, `Apply`, `Abstract`, and
+`Bound`.
+
+Bound variables are
+[de Bruijn indices](https://en.wikipedia.org/wiki/De_Bruijn_index)
+([de Bruijn, 1972](https://doi.org/10.1016/1385-7258(72)90034-0)). The
+interpretation of `Bound(0)` thus depends on whether it occurs within an
+abstraction. More generally, an index $k$ is well scoped at binding depth
+$d$ just in case $0 \le k < d$, and `meaning` returns `None` for a term that
+violates the condition anywhere.
 
 ```qvr
 #! Recover an atomic or complex category, either directly or from the
@@ -234,15 +313,28 @@ export define normal_meaning(s : Sign) : D.Option[L.Lambda.Term] !{} =
 
 ## Applying a rule directly to terms
 
-A composition of degree *n* transfers *n* arguments from the secondary
-functor, yielding `λz₁…zₙ. f (g z₁ … zₙ)`.
-[Eisner (1996), §2, (4)](https://aclanthology.org/P96-1011/)
+The operations below build the term for a rule from the terms of its
+premises. For a composition of degree $n$, `compose_term` returns
+$\lambda z_n \ldots z_1.\ f\ (g\ z_n \cdots z_1)$, which at $n = 0$ is the
+application $f\ g$.
+
+Since $f$ and $g$ may contain free variables, each is shifted past the
+binders that the rule introduces. Without the shift, a free variable with
+index zero in $g$ would be captured by the innermost new binder. The
+[derivation tests](examples/derivations.qvr.md#comparing-terms) place such a
+variable in a lexical term to check that it remains free.
 
 In [Multiset-CCG](multiset.qvr.md#composing-across-a-clause-boundary), the
-argument that `g` discharges can occur between two groups of unfilled
-arguments of `f`, either of which may be empty. To preserve the correspondence between argument positions and semantic
-roles, we insert the application of `g` at that position, shifting both
-operands past the new binders.
+argument that $g$ discharges can occur between two groups of unfilled
+arguments of $f$, either of which may be empty. Suppose $f$ still seeks $b$
+arguments before the position that $g$ fills and $a$ arguments after it, and
+$g$ itself lacks $n$. To preserve the correspondence between argument
+positions and semantic roles, `compose_at` inserts the application of $g$ at
+that position:
+
+$$\lambda x_1 \ldots x_b\ z_1 \ldots z_n\ y_1 \ldots y_a.\ f\ x_1 \cdots x_b\ (g\ z_1 \cdots z_n)\ y_1 \cdots y_a.$$
+
+`compose_term` is the case $b = a = 0$.
 
 ```qvr
 #! Interpret B^n as λz1 … zn. f (g z1 … zn). At n = 0 this gives application.
@@ -282,15 +374,22 @@ define abstract_n(k : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
 
 ## Sharing and embedding
 
-In S, both `f` and `g` apply to the same variable `z`. In D, the argument of
-`f` is a function formed by composing `g` with a third function `h`. The
-[derivation tests](examples/derivations.qvr.md#comparing-terms) use a free
-variable in a lexical term to check that the new binders leave it free.
-
-Suppose `g` takes an argument of type `W` and `h` maps `Z` to `W`. For `z` of
-type `Z`, it follows that `g` applies to `h z`, giving the parenthesization
-of [Hoyt and Baldridge (2008), (1)–(2)](https://aclanthology.org/P08-1038/)
+In $\mathbf{S}$, both $f$ and $g$ apply to the same variable $z$, giving
+$\lambda z.\ f\ z\ (g\ z)$. In D, the argument of $f$ is a function formed
+by composing $g$ with a third function $h$, giving
+$\lambda h.\ f\ (\lambda z.\ g\ (h\ z))$. Suppose $g$ takes an argument of
+type $\tau(W)$ and $h$ maps $\tau(Z)$ to $\tau(W)$. For $z$ of type
+$\tau(Z)$, it follows that $g$ applies to $h\ z$, which is the
+parenthesization of [Hoyt and Baldridge (2008, (1)–(2))](https://aclanthology.org/P08-1038/)
 implicit in their derivation in (41).
+
+`lifted_term` generalizes D to an embedded functor with $n$ arguments,
+abstracting over each inside the argument of $f$:
+
+$$\lambda h.\ f\ (\lambda z_n \ldots z_1.\ g\ (h\ z_n \cdots z_1)).$$
+
+It requires $n \ge 1$. `raise_term` gives $\lambda p.\ p\ a$ for type
+raising.
 
 ```qvr
 #! The same variable occurs twice in the interpretation of S, λz. (f z) (g
@@ -326,3 +425,16 @@ export define raise_term(x : L.Lambda.Term) : L.Lambda.Term !{} =
     let argument <- L.Lambda.Term.shift(x, 0, 1)
     return L.Lam(L.App(L.Lambda.Term.var(0), argument))
 ```
+
+The terms defined here are the ones the [proof checker](proof.qvr.md#licensing-a-binary-step)
+assigns at each step of a derivation, and the
+[dependency analysis](dependencies.qvr.md) reads the relations among the
+words of a derivation off their normal forms. For the category that each
+rule derives, see the [category operations](rules.qvr.md).
+
+## References
+
+- de Bruijn, N. G. (1972). Lambda calculus notation with nameless dummies, a tool for automatic formula manipulation, with application to the Church-Rosser theorem. *Indagationes Mathematicae (Proceedings)*, 75(5), 381–392. [doi:10.1016/1385-7258(72)90034-0](https://doi.org/10.1016/1385-7258(72)90034-0)
+- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+- Hoyt, F., & Baldridge, J. (2008). A logical basis for the D combinator and normal form in CCG. *Proceedings of ACL-08: HLT*, 326–334. [aclanthology.org/P08-1038](https://aclanthology.org/P08-1038/)
+- Steedman, M. (2000). *The syntactic process*. MIT Press. [doi:10.7551/mitpress/6591.001.0001](https://doi.org/10.7551/mitpress/6591.001.0001)

@@ -1,13 +1,19 @@
 # Inspecting explicit CCG proofs
 
 An explicit proof fixes the rules that are to combine a sequence of lexical
-signs. To see the category and interpretation at intermediate steps, use
-the [proof inspector](../proof.qvr.md#inspecting-a-proof). For instance,
-backward application places the functor second in the input, so the tree
-lists its argument before the functor even though the interpretation applies
-the functor to the argument. If this derivation begins at the third token of
-a longer input, shifting the locations by two preserves the addresses of both
-premises in the tree.
+signs, and [`check`](../proof.qvr.md#reading-the-result) reports only the
+sign it derives for the whole sequence. To see the category and
+interpretation at intermediate steps, or to learn where a rejected proof
+goes wrong, use the [proof inspector](../proof.qvr.md#inspecting-a-proof),
+which returns the judgment $\delta \rhd [i, j) : X : m$ at every node of an
+accepted proof and the first problem in a rejected one.
+
+In the first test, a subject of category $NP$ precedes a verb of category
+$S\backslash NP$. Backward application places the functor second in the
+input, so the tree lists its argument before the functor even though the
+interpretation $f\ a$ applies the functor to the argument. If this
+derivation begins at the third token of a longer input, shifting the
+locations by two preserves the addresses of both premises in the tree.
 
 ```qvr
 import grammar.derivation as V
@@ -82,7 +88,9 @@ test "backward application reports the sign and lists its premises in surface or
 The two conjuncts below have the same lexical sign. Their token positions
 still differ because the words occur on opposite sides of the coordinator.
 The tree contains a leaf for the coordinator, whose meaning applies first
-to the left conjunct and then to the right.
+to the left conjunct and then to the right. Without a second sign for the
+coordinator to occupy, inspection reports that the coordinator is missing at
+position one.
 
 ```qvr
 test "coordination distinguishes two occurrences of the same lexical sign" =
@@ -106,11 +114,12 @@ test "coordination distinguishes two occurrences of the same lexical sign" =
 ## Locating the first failure
 
 In the proof below, an initial mark could attach to a sentence, but the
-specified forward application fails to derive that sentence. Its span begins
-at position one, after the mark, and ends at position three, just after the
-verb. If we omit the verb, inspection reaches the missing word before it
-can try the application. A proof that stops after the mark instead leaves
-the remaining assignment unread.
+specified forward application fails to derive that sentence from $NP$ and
+$S\backslash NP$. Its span begins at position one, after the mark, and ends
+at position three, just after the verb, so the report is
+`RuleFailed(B(Right, 0), 1, 3)`. If we omit the verb, inspection reaches the
+missing word before it can try the application. A proof that stops after the
+mark instead leaves the remaining assignment unread.
 
 ```qvr
 test "inspection locates a failing child before the enclosing rule" =
@@ -132,9 +141,10 @@ test "inspection locates a failing child before the enclosing rule" =
 
 ## Type changes
 
-A conversion from `N` to `NP` yields a branch with one child and a
-`Changed` judgment. Changing the index to one absent from the inventory
-fails at the current position, before the proof consumes the noun.
+A conversion from $N$ to $NP$ yields a branch with one child and a `Changed`
+judgment, whose interpretation applies the conversion's operator to that of
+the noun. Changing the index to one absent from the inventory fails at the
+current position, before the proof consumes the noun.
 
 ```qvr
 test "a conversion contributes a unary judgment and must be in the inventory" =
@@ -152,3 +162,10 @@ test "a conversion contributes a unary judgment and must be in the inventory" =
     expect P.inspect_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, proof, words) == P.Accepted(conclusion, tree)
     expect P.inspect_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, P.Change(1, P.Word), words) == P.Rejected(P.MissingConversion(1, 0))
 ```
+
+The tree that inspection returns has the type shared by every grammar
+formalism in
+[`grammar.derivation`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md),
+so its leaves can be listed, folded over, and aligned with an input by the
+operations defined there. The [dependency analysis](../dependencies.qvr.md)
+uses the same tree to locate the coordinators of a proof.

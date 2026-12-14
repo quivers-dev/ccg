@@ -1,21 +1,32 @@
 # What does a proof establish?
 
-Given a derivation and a lexical assignment, the [proof checker](../proof.qvr.md)
-determines whether the rules apply to the premises as stated and what
-category and interpretation they derive. It also checks that the derivation
-consumes the entire assignment. In the [chart examples](extensions.qvr.md),
-we fix the sequence of words and ask how many proofs the grammar licenses.
+Given a derivation and a lexical assignment, the
+[proof checker](../proof.qvr.md) determines whether the rules apply to the
+premises as stated and what category and interpretation they derive. It
+also checks that the derivation consumes the entire assignment. In the
+[chart examples](extensions.qvr.md), we fix the sequence of words and ask
+how many proofs the grammar licenses. Here we fix a proof and ask which
+changes to the assignment, the policy, or the grammar's restrictions make it
+fail. Each test pairs an accepted proof with minimally different ones that
+are rejected.
 
 To examine the categories and interpretations of intermediate steps, use an
-[annotated derivation](inspection.qvr.md).
+[annotated derivation](inspection.qvr.md). To relate the words of a proof by
+the arguments they fill, see the [dependency examples](dependencies.qvr.md).
 
 ## The local grammar
 
-For this grammar we bound composition (B) at degree two and allow only
-harmonic instances in the forward direction. Backward crossed composition is
-possible if the two functors have the same target. The grammar also specifies
-a single raising target for a subject, allows coordination of noun phrases,
-and treats a comma as punctuation.
+A grammar enters the checker as a
+[permission function](../proof.qvr.md#licensing-a-binary-step) from a rule
+and the categories of its premises to the kinds of crossing it admits. For
+this grammar we bound composition at degree two and allow only harmonic
+instances in the forward direction. Backward crossed composition is possible
+if the two functors have the same
+[target](../rules.qvr.md#targets-and-arities), a restriction of the kind
+that [Vijay-Shanker and Weir (1994)](https://doi.org/10.1007/BF01191624)
+allow a grammar to place on a rule. The grammar also specifies a single
+raising target for a subject, $S/(S\backslash NP)$, allows coordination of
+noun phrases, and treats a comma as punctuation.
 
 ```qvr
 import grammar.sign as G
@@ -77,11 +88,11 @@ define cons(a : G.Sign[C.Category], rest : D.List[G.Sign[C.Category]]) : D.List[
 
 ## Surface order and lexical coverage
 
-If a subject precedes a verb of category `S\NP`, backward application takes
-the verb as its functor. Reversing the words or omitting the verb should
-thus block that derivation. A proof that leaves a word unused or treats a
-lexical entry as a binary rule should also fail, independently of the order
-of the words.
+If a subject precedes a verb of category $S\backslash NP$, backward
+application takes the verb as its functor, and the derived interpretation is
+$f\ a$. Reversing the words or omitting the verb should thus block that
+derivation. A proof that leaves a word unused or treats a lexical entry as a
+binary rule should also fail, independently of the order of the words.
 
 ```qvr
 test "binary direction and complete lexical coverage" =
@@ -103,9 +114,16 @@ test "binary direction and complete lexical coverage" =
 ## Distinguishing a lexical entry from a derived category
 
 A lexical entry and an expression derived by raising can have the same
-category and interpretation. The [history of the premise](../normal_form.qvr.md#tracking-degree-and-origin)
-distinguishes them for purposes of constraint 5, which restricts the use of
-the result of type raising. [Hockenmaier and Bisk (2010), §4.2](https://aclanthology.org/C10-1053/)
+category, $S/(S\backslash NP)$, and the same interpretation,
+$\lambda p.\ p\ a$. The
+[history of the premise](../normal_form.qvr.md#tracking-degree-and-origin)
+distinguishes them for purposes of constraint 5 of
+[Hockenmaier and Bisk (2010, §4.2)](https://aclanthology.org/C10-1053/),
+which restricts the use of the result of type raising. Under
+`BoundedRaising`, forward application cannot take a raised subject as its
+primary premise, so the proof with a raised subject is rejected, and the proof in which the same sign is lexical is
+accepted. The last expectation shows the permission function rejecting a
+raising target the grammar does not list.
 
 ```qvr
 test "the same raised shape can be lexical or derived" =
@@ -127,10 +145,13 @@ test "the same raised shape can be lexical or derived" =
 
 ## Restricting a rule instance
 
-Since the grammar excludes crossed forward composition, the same premises can
-combine under `Innermost` but fail to combine under `AnyOpposite`. Keeping
-the direction fixed then allows us to isolate the effect of varying the
-degree or the target of the secondary premise.
+Since the grammar excludes crossed forward composition, the premises $X/Y$
+and $(Y/Z)\backslash X$ combine under `Innermost`, which classifies their
+composition as harmonic, and fail to combine under `AnyOpposite`, which
+classifies it as crossed. Keeping the direction fixed then allows us to
+isolate the effect of varying the degree or the target of the secondary
+premise: a composition of degree three exceeds the grammar's bound, and a
+backward crossed composition is admitted only when the two targets agree.
 
 ```qvr
 test "a grammar can veto particular instances of composition" =
@@ -154,15 +175,17 @@ test "a grammar can veto particular instances of composition" =
 
 ## Comparing terms
 
-In the interpretation of S, the same argument occurs twice. In D, the
-corresponding variable occurs within a second abstraction. If a lexical term
-contains a free variable at index zero, inserting that term under either
-abstraction without shifting its indices would bind the variable.
+In the [interpretation](../semantics.qvr.md#sharing-and-embedding) of
+substitution, $\lambda z.\ f\ z\ (g\ z)$, the same argument occurs twice. In
+that of D, $\lambda h.\ f\ (\lambda z.\ g\ (h\ z))$, the corresponding
+variable occurs within a second abstraction. If a lexical term contains a
+free variable at index zero, inserting that term under either abstraction
+without shifting its indices would bind the variable.
 
 The last D derivation introduces a further binder, with the two arguments of
-`h` occurring in the order in which the result seeks them. Assigning degree
-one to the same step leaves an intervening slash between `g` and its intended
-argument.
+$h$ occurring in the order in which the result seeks them. Assigning degree
+one to the same step leaves an intervening slash between $g$ and its
+intended argument.
 
 ```qvr
 test "substitution and D have different argument structures" =
@@ -204,10 +227,12 @@ test "new binders cannot capture free variables in a lexical term" =
 
 The coordinator applies to the meanings of two conjuncts of compatible
 category, while punctuation leaves the interpretation of the expression it
-attaches to unchanged. We compare the two orders of attachment in
-[Hockenmaier and Bisk (2010), §4.2](https://aclanthology.org/C10-1053/). For
-unary type change, a proof must refer to a conversion the grammar licenses
-and cannot apply two conversions in succession.
+attaches to unchanged. For a constituent flanked by two marks, we compare
+the two orders of attachment in
+[Hockenmaier and Bisk (2010, §4.2)](https://aclanthology.org/C10-1053/),
+only one of which `BoundedRaising` retains. For unary type change, a proof
+must refer to a conversion the grammar licenses and cannot apply two
+conversions in succession.
 
 ```qvr
 test "a coordinator contributes its meaning between matching conjuncts" =
@@ -254,17 +279,19 @@ test "a type change must license both the category and the interpretation" =
 
 ## Restricting the secondary premise
 
-[Kuhlmann, Koller and Satta (2010), §2.5, Figure
-2](https://aclanthology.org/P10-1055/) consider a grammar intended to
-generate equal numbers of *a*s, *b*s, and *c*s in successive blocks. At *n* =
-2, the unrestricted grammar derives both `aabbcc` and `ababcc`. Requiring a
-secondary premise of the form `(b/c)\a` or `((b/c)/b)\a` preserves the
-derivation of `aabbcc` given here and blocks the corresponding derivation of
-`ababcc`.
+[Kuhlmann, Koller, and Satta (2010, §2.5, Figure 2)](https://aclanthology.org/P10-1055/)
+consider a grammar intended to generate
+$\lbrace a^n b^n c^n \mid n \ge 1 \rbrace$, a language that is not
+context-free. At $n = 2$, the unrestricted grammar derives both *aabbcc* and
+*ababcc*. Requiring a secondary premise of the form $(b/c)\backslash a$ or
+$((b/c)/b)\backslash a$ preserves the derivation of *aabbcc* given here and
+blocks the corresponding derivation of *ababcc*.
 
-The comparison concerns these two proofs. A proof that the restricted
-grammar generates the intended language would require a separate argument
-about the set of strings it derives.
+The comparison concerns these two proofs, and it illustrates why the
+[generative capacity](../../ccg.qvr.md#generative-capacity-and-parsing-complexity)
+of the formalism depends on restrictions of this kind. A proof that the
+restricted grammar generates the intended language would require a separate
+argument about the set of strings it derives.
 
 ```qvr
 # At n = 2, hold the lexical assignments in Kuhlmann, Koller and Satta
@@ -323,3 +350,9 @@ test "a restriction on the secondary premise separates aabbcc and ababcc" =
     expect root_of(pure, q, interleaved) == D.Some(s)
     expect root_of(restricted, q, interleaved) == D.None
 ```
+
+## References
+
+- Hockenmaier, J., & Bisk, Y. (2010). Normal-form parsing for combinatory categorial grammars with generalized composition and type-raising. *Proceedings of the 23rd International Conference on Computational Linguistics (Coling 2010)*, 465–473. [aclanthology.org/C10-1053](https://aclanthology.org/C10-1053/)
+- Kuhlmann, M., Koller, A., & Satta, G. (2010). The importance of rule restrictions in CCG. *Proceedings of the 48th Annual Meeting of the Association for Computational Linguistics*, 534–543. [aclanthology.org/P10-1055](https://aclanthology.org/P10-1055/)
+- Vijay-Shanker, K., & Weir, D. J. (1994). The equivalence of four extensions of context-free grammars. *Mathematical Systems Theory*, 27(6), 511–546. [doi:10.1007/BF01191624](https://doi.org/10.1007/BF01191624)
