@@ -11,7 +11,7 @@ same functors receive the same arguments.
 In each test, the positions of the words follow their order in the string,
 beginning at zero. The grammar places no restriction on which categories a
 rule can combine, so every rejection below is due either to the categories
-themselves or to the [normal-form policy](../normal_form.qvr.md#policies-on-rule-histories).
+themselves or to the [normal-form policy](../normal_form.qvr.md#local-restrictions).
 
 ```qvr
 import grammar.sign as G

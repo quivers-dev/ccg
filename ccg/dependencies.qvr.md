@@ -416,7 +416,7 @@ bound variable to the same words in different orders are distinct terms that
 relate no word to another.
 
 This is the relation that a [normal form](normal_form.qvr.md) is meant to
-cut down. The [`Eisner`](normal_form.qvr.md#policies-on-rule-histories)
+cut down. The [`Eisner`](normal_form.qvr.md#local-restrictions)
 policy, for instance, rejects the derivation of *Jo likes Mo* that raises
 the subject and composes it with the verb, and it accepts the equivalent
 derivation by two applications. The [dependency
