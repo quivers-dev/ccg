@@ -1,20 +1,32 @@
 # Composing over a variable number of slashes
 
-In a composition of degree *n*, each of the *n* transferred slashes can
-point in either direction. The [finite schemata](../ccg.qvr.md#mixed-directions)
-instantiate the available combinations in advance. By determining the degree
-as we combine two constituents, we can allow any number of transferred
-arguments that the chart depth permits. [Eisner (1996), §2, (4)](https://aclanthology.org/P96-1011/)
+In a composition of degree $n$, each of the $n$ transferred slashes can
+point in either direction ([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)).
+A chart rule with a fixed number of premises and a fixed pattern for each
+can state only one degree and one assignment of directions at a time, so the
+[finite schemata](../ccg.qvr.md#mixed-directions) instantiate the $2^n$
+combinations for each $n$ up to three in advance. A grammar whose analyses
+need a higher degree, as analyses of cross-serial dependencies with several
+verbs may, would have to add a schema for each degree it uses.
 
-The termination check treats the unary steps that remove and restore
-arguments as potential cycles. The [counting
-grammars](examples/deeper.qvr.md) thus specify `tolerance=0.0`.
+This module instead determines the degree as it combines two constituents.
+It decomposes a composition into unary steps that remove the arguments of
+the secondary functor one at a time, a single binary step that matches what
+remains against the category the primary seeks, and unary steps that
+restore the arguments around the primary's result. The same decomposition
+gives the [modal](modal.qvr.md) rule at any degree and an iterated form of
+the D combinator.
 
 ## Separating intermediate items from constituents
 
-As the chart removes arguments from a category, it puts each argument and its
-slash on a stack. Restoring an argument removes one entry from that stack.
-Since the result becomes a `span` only once the category is complete, a
+As the chart removes arguments from a category, it puts each argument and
+its slash on a stack $\alpha$, with the innermost removed slash on top.
+Restoring an argument removes one entry from that stack. The restoration
+uses two rules over items of the form `Rebuild(I, J, X, α)`:
+
+$$\frac{\mathrm{Rebuild}(i, j, X, |_e W :: \alpha)}{\mathrm{Rebuild}(i, j, X|_e W, \alpha)}\ \text{pop} \qquad\qquad \frac{\mathrm{Rebuild}(i, j, X, \langle\rangle)}{[i, j, X]}\ \text{finish}$$
+
+Since the result becomes a `span` only once the stack is empty, a
 coordinator or a grammar-specific rule over `span` cannot take a partially
 reconstructed category as a constituent.
 
@@ -42,12 +54,31 @@ export deduction signature MarkedStack
 
 Beginning with the outermost slash, we remove arguments from the secondary
 functor until the remaining category matches the one the primary functor
-seeks. We then restore the arguments around the result of the primary,
-preserving each argument's position and the direction of its slash.
+seeks:
 
-Since the first step requires removing at least one argument, a match at
-degree zero can arise only by application, which the chart inherits from the
-base signature.
+$$\frac{[i, j, Y|_e W]}{\mathrm{Scan}(i, j, Y, \langle |_e W \rangle)}\ \text{start} \qquad\qquad \frac{\mathrm{Scan}(i, j, Y|_e W, \alpha)}{\mathrm{Scan}(i, j, Y, |_e W :: \alpha)}\ \text{peel}$$
+
+$$\frac{[i, k, X/Y] \qquad \mathrm{Scan}(k, j, Y, \alpha)}{\mathrm{Rebuild}(i, j, X, \alpha)}\ \text{forward} \qquad\qquad \frac{\mathrm{Scan}(i, k, Y, \alpha) \qquad [k, j, X\backslash Y]}{\mathrm{Rebuild}(i, j, X, \alpha)}\ \text{backward}$$
+
+We then restore the arguments around the result of the primary, which
+preserves each argument's position and the direction of its slash. A
+composition of degree $n$ thus takes $2n + 2$ inferences: one `start`,
+$n - 1$ applications of `peel`, the binary step, $n$ applications of `pop`,
+and `finish`.
+
+Since `start` removes at least one argument, a match at degree zero can
+arise only by application, which the chart inherits from the base signature.
+Each composition thus has a single derivation in the chart, as the
+[counting grammars](examples/deeper.qvr.md) confirm at degree four.
+
+A potential worry is that a chart with unary rules over growing stacks need
+not terminate. While the termination check does treat these rules as
+potential cycles, each application consumes either a slash of the secondary
+functor or a stack entry, and only the binary step extends a span. The
+intermediate items over a span are thus bounded by the arity of the
+categories over it, and the counting grammars can set `tolerance=0.0`. The
+bound does not extend to a grammar whose other rules derive categories of
+unbounded arity.
 
 ```qvr
 export deduction signature RecursiveComposition
@@ -63,11 +94,20 @@ export deduction signature RecursiveComposition
 ## Modal B
 
 The last slash removed from the secondary category is the innermost of those
-transferred to the result. In the [four-mode calculus](modal.qvr.md#generalized-composition),
-the primary slash and this innermost slash determine which rule applies. A
-`Star` on an outer slash, for instance, survives composition because that
-slash is transferred without entering into the mode check.
-[Kuhlmann, Koller and Satta (2010), §4.1, Figure 4](https://aclanthology.org/P10-1055/)
+transferred to the result. In the
+[four-mode calculus](modal.qvr.md#generalized-composition), the primary
+slash and this innermost slash determine which rule applies, so the binary
+step inspects the top of the stack:
+
+$$\frac{[i, k, X/_{p} Y] \qquad \mathrm{Scan}(k, j, Y, |^{q}_e Z :: \alpha)}{\mathrm{Rebuild}(i, j, X|^{r}_e Z, \alpha)}$$
+
+where $r$ is the harmonic mode if $e$ is forward and $p$ and $q$ both
+license harmonic composition, and the crossed mode if $e$ is backward and
+both license crossed composition. The slashes beneath the top of the stack
+are restored with their modes unchanged. A `Star` on an outer slash, for
+instance, survives composition, because that slash is transferred without
+entering into the mode check
+([Kuhlmann, Koller, & Satta, 2010, §4.1, Figure 4](https://aclanthology.org/P10-1055/)).
 
 ```qvr
 export deduction signature RecursiveModalComposition
@@ -84,18 +124,22 @@ export deduction signature RecursiveModalComposition
 
 ## Iterating the lift inside D
 
-In [Hoyt and Baldridge (2008), §4.2,
-(41)](https://aclanthology.org/P08-1038/), lifting the secondary functor
-`Y/W` gives `(Y/Z)/(W/Z)`. Applying the same operation to a further argument
-`V` gives `((Y/Z)/V)/((W/Z)/V)`. In this iteration, the number of lifts
-counts the arguments transferred *within* the argument of the primary
-functor. The secondary functor still contributes a single slash.
+In [Hoyt and Baldridge (2008, §4.2, (41))](https://aclanthology.org/P08-1038/),
+lifting the secondary functor $Y/W$ gives $(Y/Z)/(W/Z)$. Applying the same
+operation to a further argument $V$ gives $((Y/Z)/V)/((W/Z)/V)$. In this
+iteration, the number of lifts counts the arguments transferred *within* the
+argument of the primary functor. The secondary functor still contributes a
+single slash.
 
-For instance, combining `X/((Y/Z)\V)` with `Y/W` gives `X/((W/Z)\V)`, with
-the [interpretation](semantics.qvr.md#sharing-and-embedding) `λh. f (λv z. g (h v z))`.
-The chart records the outer slash of the result in `Emit` until it has
-reconstructed the embedded argument. Requiring at least one entry on the
-stack rules out degree zero.
+For instance, combining $X/((Y/Z)\backslash V)$ with $Y/W$ gives
+$X/((W/Z)\backslash V)$, with the
+[interpretation](semantics.qvr.md#sharing-and-embedding)
+$\lambda h.\ f\ (\lambda v\ z.\ g\ (h\ v\ z))$. The chart descends through
+the argument of the primary, stacking its slashes, until it reaches the
+result $Y$ of the secondary. It then replaces $Y$ with $W$ and restores the
+stacked slashes. The outer slash of the result is held in `Emit` at the
+bottom of the stack until the embedded argument has been reconstructed.
+Requiring at least one entry above it rules out degree zero.
 
 ```qvr
 export deduction signature LiftedDistribution
@@ -109,11 +153,14 @@ export deduction signature LiftedDistribution
     rules seek_right[e in {Fwd, Bwd}], seek_left[e in {Fwd, Bwd}], descend[i in {Fwd, Bwd}], emit[e in {Fwd, Bwd}]
 ```
 
-To generalize the single-argument schemata in (26)–(27), we stipulate that
-the secondary slash must license each lift. We compare its direction first
-with that of the outer primary slash and then with that of each embedded
-slash. A sequence containing both harmonic and crossed steps thus requires a
-free secondary slash.
+To generalize the single-argument schemata in (26)–(27) of the paper to
+marked slashes, we stipulate that the secondary slash must license each
+lift. We compare its direction first with that of the outer primary slash
+and then with that of each embedded slash. A sequence containing both
+harmonic and crossed steps thus requires a free secondary slash, as it does
+in the [fixed-degree rule](modal.qvr.md#d-and-type-raising). We note that
+this generalization is ours. The paper states the modal conditions for one
+embedded slash only.
 
 ```qvr
 export deduction signature LiftedModalDistribution
@@ -129,3 +176,14 @@ export deduction signature LiftedModalDistribution
     rule emit_marked[e : M.ModalDir] : Rebuild(I, J, W, Emit(e(P, X, Stop))) |- span(I, J, e(P, X, W))
     rules found_marked[i in {ModeFwd, ModeBwd}], emit_marked[e in {ModeFwd, ModeBwd}]
 ```
+
+The [deeper examples](examples/deeper.qvr.md) exercise each signature at a
+degree beyond the finite schemata. For the same operations on a single pair
+of categories, with the degree as an argument, see
+[`compose` and `lifted`](rules.qvr.md#composition).
+
+## References
+
+- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+- Hoyt, F., & Baldridge, J. (2008). A logical basis for the D combinator and normal form in CCG. *Proceedings of ACL-08: HLT*, 326–334. [aclanthology.org/P08-1038](https://aclanthology.org/P08-1038/)
+- Kuhlmann, M., Koller, A., & Satta, G. (2010). The importance of rule restrictions in CCG. *Proceedings of the 48th Annual Meeting of the Association for Computational Linguistics*, 534–543. [aclanthology.org/P10-1055](https://aclanthology.org/P10-1055/)
