@@ -1,17 +1,26 @@
 # Minimal pairs for category operations
 
-To check how a combinator orders the arguments it transfers and what
-directions and modes it assigns them, we compare the categories returned by
-the [category operations](../rules.qvr.md). In the [chart tests](combinators.qvr.md),
-a final word selects one of these categories to derive the goal.
+The [category operations](../rules.qvr.md) return the category that a rule
+derives from a pair of premises, or `None` when the rule does not apply. To
+check how a combinator orders the arguments it transfers and what directions
+and modes it assigns them, we compare the returned categories in minimal
+pairs: two calls that differ in a single direction, mode, degree, or policy,
+one of which succeeds. In the [chart tests](combinators.qvr.md), a final
+word selects one of these categories to derive the goal.
 
 ## Three readings of a mixed spine
 
 When the innermost and outermost slashes of the secondary functor point in
 opposite directions, the choice of which slash to inspect can affect which
-rules apply ([Kuhlmann, Koller and Satta 2010,
-§4.3](https://aclanthology.org/P10-1055/)). We hold the two premises fixed
-and vary only the classification of the resulting composition.
+rules apply ([Kuhlmann, Koller, & Satta, 2010, §4.3](https://aclanthology.org/P10-1055/)).
+We hold the premises $X/Y$ and $(Y/Z)\backslash W$ fixed and vary only the
+[classification](../rules.qvr.md#harmonic-and-crossed-steps) of the
+resulting composition. Under `Innermost` the step is harmonic, under
+`AnyOpposite` it is crossed, and under `Uniform` it is excluded. The last
+three expectations change the degree and the direction instead: at degree
+one the secondary's result $Y/Z$ does not match $Y$, a backward rule finds
+the primary slash pointing the wrong way, and a negative degree is rejected
+outright.
 
 ```qvr
 # The category labels stand for arbitrary atoms, so the comparison is
@@ -38,15 +47,16 @@ test "innermost, all-equal and any-opposite distinguish the same transferred spi
 ## Degree and arity
 
 The four slashes in `four` alternate in direction, beginning with a backward
-slash on the innermost argument. At degree three the secondary functor still
-has one argument left, so its category fails to match the one the primary
-requires. At degree four, which exceeds the largest preinstantiated degree,
-the categories match. [The recursive chart](deeper.qvr.md) admits the same
-alternation.
+slash on the innermost argument, so the category is
+$(((a\backslash b)/a)\backslash b)/a$. At degree three the secondary
+functor still has one argument left, so its category fails to match the one
+the primary requires. At degree four, which exceeds the largest
+preinstantiated degree, the categories match.
+[The recursive chart](deeper.qvr.md) admits the same alternation.
 
 The final comparison distinguishes the number of arguments a functor takes
 from the number of slashes in its category. A functor taking `four` as its
-only argument has arity one.
+only argument has [arity](../rules.qvr.md#targets-and-arities) one.
 
 ```qvr
 test "four alternating slashes require composition of degree four" =
@@ -65,8 +75,11 @@ test "four alternating slashes require composition of degree four" =
 
 In degree-two composition, a star on the outer slash of the secondary functor
 survives in the result. Moving the star to the inner slash rules out
-composition while still allowing application, as predicted by [Baldridge and
-Kruijff (2003), §4](https://aclanthology.org/E03-1036/).
+composition while still allowing application, as predicted by
+[Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836).
+A mode name outside the [four](../modal.qvr.md#testing-a-single-pair-of-modes)
+blocks even application, and raising gives both of its new slashes the mode
+requested.
 
 ```qvr
 test "modal control specializes the participating slash and retains all outer slashes" =
@@ -87,16 +100,18 @@ test "modal control specializes the participating slash and retains all outer sl
 
 ## Sharing and embedding
 
-The two occurrences of the shared argument in S must agree in slash
-direction and in their atomic categories. They can differ in how fully
+The two occurrences of the shared argument in substitution must agree in
+slash direction and in their atomic categories. They can differ in how fully
 specified their features are. A number feature specified on one occurrence
 carries over to the result if the other occurrence has a compatible
-specification.
+specification, so that $Z$ and $Z[\mathit{num} = \mathit{sg}]$ yield
+$Z[\mathit{num} = \mathit{sg}]$, while singular and plural do not unify.
 
-With marked slashes, S preserves the free outer slash on the primary.
-Substituting a plain or application-only slash for the secondary slash blocks
-the step. In D, the secondary must meet both permissions even when a harmonic
-lift occurs inside a crossed one.
+With marked slashes, substitution preserves the free outer slash on the
+primary. Substituting a plain or application-only slash for the secondary
+slash blocks the step. In D, the secondary must meet both permissions even
+when a harmonic lift occurs inside a crossed one, and a degree below one is
+rejected.
 
 ```qvr
 test "S enforces direction and category identity on the two argument occurrences" =
@@ -139,3 +154,12 @@ test "mixed D needs both capabilities on its secondary slash" =
     expect R.lifted(C.Right, 0, two, C.Forward(free, y, w)) == D.None
     expect R.lifted(C.Right, -1, two, C.Forward(free, y, w)) == D.None
 ```
+
+The [derivation tests](derivations.qvr.md) call the same operations through
+the proof checker, where a grammar's permission function supplies the
+admitted crossing.
+
+## References
+
+- Baldridge, J., & Kruijff, G.-J. M. (2003). Multi-modal combinatory categorial grammar. *10th Conference of the European Chapter of the Association for Computational Linguistics*, 211–218. [doi:10.3115/1067807.1067836](https://doi.org/10.3115/1067807.1067836)
+- Kuhlmann, M., Koller, A., & Satta, G. (2010). The importance of rule restrictions in CCG. *Proceedings of the 48th Annual Meeting of the Association for Computational Linguistics*, 534–543. [aclanthology.org/P10-1055](https://aclanthology.org/P10-1055/)

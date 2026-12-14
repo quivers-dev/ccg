@@ -1,12 +1,20 @@
 # Which combinations reach the chart goal?
 
-To check the category yielded by a combinator, we add a third word that
-selects a functor of that category. Changing the order of the functor's
-arguments or the direction or mode of one of its slashes can thus prevent
-the grammar from deriving `S`. Counting derivations also lets us distinguish
-one use of a rule from two identical instances licensed by different
-schemata. The two grammars inherit rules from the [unmarked chart](../../ccg.qvr.md)
-and the [four-mode chart](../modal.qvr.md), respectively.
+A chart reports a weight for its goal, not the categories it derives along
+the way. To check the category that a combinator yields, we thus add a third
+word that selects a functor of exactly that category. Changing the order of
+the functor's arguments, or the direction or mode of one of its slashes,
+then prevents the grammar from deriving $S$. Counting derivations also lets
+us distinguish one use of a rule from two identical instances licensed by
+different schemata.
+
+The two grammars below inherit rules from the
+[unmarked chart](../../ccg.qvr.md) and the
+[four-mode chart](../modal.qvr.md), respectively. In `Mixed`, for instance,
+the words `ab` and `buv` have the categories $A/B$ and
+$(B/U)\backslash V$, and `auv` has the category
+$S\backslash((A/U)\backslash V)$, so the three words derive $S$ just in
+case composing the first two at degree two yields $(A/U)\backslash V$.
 
 ```qvr
 # The last word selects the category that the first two words should derive.
@@ -43,8 +51,8 @@ deduction Mixed[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
 The categories in `Mixed` have unmarked slashes. In `Modes`, we can hold the
 arguments fixed and vary the permission on one slash at a time. The final
 words `au-h` and `au-x` differ in the mode they require on the result,
-allowing us to ask both whether the premises combine and which mode the
-combination yields.
+$A/_{\diamond} U$ and $A/_{\times} U$, respectively, which allows us to ask
+both whether the premises combine and which mode the combination yields.
 
 ```qvr
 deduction Modes[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
@@ -88,15 +96,20 @@ program count_modal : Word -> Count
 
 ## Independent slash directions
 
-The mixed instances of [Eisner (1996), §2,
-(4)](https://aclanthology.org/P96-1011/) transfer two arguments in forward
-composition and three in backward composition. Adding these instances to the
-grammar should leave the number of proofs for the wholly forward case at one.
+The mixed instances of [Eisner (1996, §2, (4))](https://doi.org/10.3115/981863.981874)
+transfer two arguments in forward composition and three in backward
+composition. Adding these instances to the grammar should leave the number
+of proofs for the wholly forward case at one, since the
+[mixed rules](../../ccg.qvr.md#mixed-directions) exclude the homogeneous
+assignments of directions.
 
-In substitution (S), both premises require the same argument. In D,
-combining with the secondary functor changes the result of the argument
-sought by the primary, while leaving that argument's own requirements in
-place. The tests vary the categories to check both inferences.
+In substitution, both premises require the same argument. In D, combining
+with the secondary functor changes the result of the argument sought by the
+primary, while leaving that argument's own requirements in place. The tests
+vary the categories to check both inferences: replacing the secondary
+$B\backslash U$ with $B\backslash V$ leaves substitution without a shared
+argument, and replacing $B/V$ with $B\backslash V$ reverses the outer slash
+of the result of D, which the final word does not select.
 
 ```qvr
 test "mixed slashes preserve direction, and homogeneous spines occur once" [numbers=float64] =
@@ -117,9 +130,10 @@ test "S shares an argument while D embeds one" [numbers=float64] =
 If one of the participating slashes bears a star, the functors cannot
 compose, even if the other slash is free. In the D example, the secondary
 slash has to be free, since the step requires both harmonic and crossed
-combination ([Hoyt and Baldridge 2008,
-(26)](https://aclanthology.org/P08-1038/)). For raising, we check that the
-two new slashes bear the same mode.
+combination ([Hoyt & Baldridge, 2008, (26)](https://aclanthology.org/P08-1038/)).
+For raising, we check that the two new slashes bear the same mode. A slash
+whose mode is not one of the [four](../modal.qvr.md#the-four-modes), as in
+the entry `unknown`, does not license even application.
 
 ```qvr
 test "both slashes must admit composition" [numbers=float64] =
@@ -141,11 +155,12 @@ test "both slashes must admit composition" [numbers=float64] =
 
 ## Checking the three slashes in S
 
-Changing the mode on any one of three slashes can rule out substitution. When
-substitution succeeds, both the forward harmonic instance and the backward
-crossed instance retain the primary's free outer slash. Thus even the
-harmonic instance fails to combine with `au-h`, which requires the result to
-bear a harmonic slash.
+Changing the mode on any one of three slashes can rule out
+[substitution](../modal.qvr.md#modal-substitution). When substitution
+succeeds, both the forward harmonic instance and the backward crossed
+instance retain the primary's free outer slash. Thus even the harmonic
+instance fails to combine with `au-h`, which requires the result to bear a
+harmonic slash.
 
 ```qvr
 test "modal S checks both copies and retains the primary's outer mode" [numbers=float64] =
@@ -160,11 +175,11 @@ test "modal S checks both copies and retains the primary's outer mode" [numbers=
 
 ## Binary coordination
 
-In the binary analysis of [Hockenmaier and Bisk (2010),
-§2](https://aclanthology.org/C10-1053/), the coordinator combines with the
-right conjunct before the resulting constituent combines with the left
-conjunct. Removing the coordinator prevents the first combination, while
-changing the category of one conjunct leaves the second without a match.
+In the binary analysis of [Hockenmaier and Bisk (2010, §2)](https://aclanthology.org/C10-1053/),
+the coordinator combines with the right conjunct before the resulting
+constituent combines with the left conjunct. Removing the coordinator
+prevents the first combination, while changing the category of one conjunct
+leaves the second without a match.
 
 ```qvr
 deduction Two[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
@@ -185,3 +200,14 @@ test "binary coordination requires matching conjuncts and a coordinator" [number
     expect count_two(sentence=["s", "and", "x"]) == 0 within 1e-9
     expect count_two(sentence=["s", "s"]) == 0 within 1e-9
 ```
+
+The [conformance tests](conformance.qvr.md) compare the categories these
+rules derive directly, without a selecting word, and the
+[deeper examples](deeper.qvr.md) repeat the comparison at degrees beyond
+the finite schemata.
+
+## References
+
+- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+- Hockenmaier, J., & Bisk, Y. (2010). Normal-form parsing for combinatory categorial grammars with generalized composition and type-raising. *Proceedings of the 23rd International Conference on Computational Linguistics (Coling 2010)*, 465–473. [aclanthology.org/C10-1053](https://aclanthology.org/C10-1053/)
+- Hoyt, F., & Baldridge, J. (2008). A logical basis for the D combinator and normal form in CCG. *Proceedings of ACL-08: HLT*, 326–334. [aclanthology.org/P08-1038](https://aclanthology.org/P08-1038/)

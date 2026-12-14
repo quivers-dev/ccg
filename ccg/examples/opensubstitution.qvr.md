@@ -1,14 +1,17 @@
 # Substitution with directional slashes
 
 In [OpenCCG substitution](../openccg.qvr.md#substitution-in-the-openccg-implementation),
-the primary functor can have an inert outer slash, as `s` does. The inner
-slash of `s` is active, and the two slashes taking the shared argument admit
-crossed combination.
+the rule checks the activity of the primary's inner slash and the modes of
+the two slashes that take the shared argument. It does not check the
+activity of those two slashes. The primary functor can thus have an inert
+outer slash, as `s` does. The inner slash of `s` is active, and the two
+slashes taking the shared argument admit crossed combination, so `s` and
+`right` combine by forward crossed substitution into $A\backslash U$.
 
-Replacing `s` with `off` makes the inner slash inert. Changing the secondary
-functor from `right` to `left` changes its mode to `CrossLeft`, allowing us
-to test the asymmetry in OpenCCG's mode matcher while holding the activity
-of the slashes fixed.
+Each of the other probes changes one property. Replacing `s` with `off`
+makes the inner slash inert. Changing the secondary functor from `right` to
+`left` changes its mode to `CrossLeft`, allowing us to test the asymmetry in
+OpenCCG's mode matcher while holding the activity of the slashes fixed.
 
 ```qvr
 import ccg.openccg as O
@@ -38,10 +41,12 @@ require of this slash, the choice of final word tells us whether substitution
 has preserved the activity of the primary's outer slash.
 
 The grammar `Share` derives *s right same* once and rejects the other three
-strings. To determine whether composition admits any of those strings, we
-use the same lexicon in the Boolean semiring, which records whether a proof
-exists regardless of how many proofs we can derive.
-[Independent proof counts](../../checks/test_ccg_formalisms.py)
+strings, as the [independent proof counts](../../checks/test_ccg_formalisms.py)
+confirm. To determine whether composition admits any of those strings, we
+use the same lexicon in the Boolean
+[semiring](https://quivers.dev/reference/qvr/semirings/)
+$(\lbrace \bot, \top \rbrace, \lor, \land, \bot, \top)$, which records
+whether a proof exists regardless of how many proofs we can derive.
 
 ```qvr
 deduction Share[W = std.semiring.Counting] : Word -> Word [start=S, depth=12]
@@ -71,3 +76,6 @@ Adding composition leaves the judgments unchanged. The inert outer slash on
 `s` prevents it from serving as the primary functor in composition, though
 its active inner slash allows substitution. The result of substitution
 retains the inert outer slash that `same` requires.
+
+For the conditions under which composition itself makes a slash inert, see
+the [directional examples](directional.qvr.md).

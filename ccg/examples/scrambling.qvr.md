@@ -1,10 +1,13 @@
 # Checking argument and information structure
 
 The [Multiset-CCG charts](word_order.qvr.md) can assign different numbers of
-proofs to different orders of the same three words. To determine whether
-word order also affects their interpretation, `result` applies the last
-argument and returns the normalized meaning if the argument multiset is
-empty.
+proofs to different orders of the same three words. Does word order also
+affect their interpretation? It should not: in a language with scrambling,
+the orders of a verb and its arguments differ in information structure and
+agree in who did what to whom. To check this, we replay each order with the
+[operations on single constituents](../multiset.qvr.md#which-argument-fills-which-role)
+and compare the normalized meanings. The helper `result` applies the last
+argument and returns the meaning if the argument multiset is then empty.
 
 ```qvr
 import ccg.multiset as M
@@ -42,11 +45,17 @@ define result(first : D.Option[M.Predicate], side : C.Direction, index : Int, se
 
 ## The six transitive orders
 
-We adapt the contrast in [Hoffman (1995), (1),
-(6)–(7)](https://aclanthology.org/E95-1034/) using two case labels and two
-constants. Whether the subject and object precede the verb, flank it, or
-follow it, the nominative should fill the first role and the accusative the
-second.
+We adapt the contrast in [Hoffman (1995, (1), (6)–(7))](https://doi.org/10.3115/976973.977008)
+using two case labels and two constants. The verb has the category
+$s \lbrace \mathit{nom}, \mathit{acc} \rbrace$ with neither argument
+restricted in direction, and its meaning $f$ takes the nominative first.
+Whether the subject and object precede the verb, flank it, or follow it, the
+interpretation should be $f\ a\ b$, with the nominative filling the first
+role and the accusative the second.
+
+The last three expectations are rejections. An incomplete predicate has no
+propositional meaning, an accusative does not fit the nominative slot, and
+an index beyond the last slot names no slot.
 
 ```qvr
 test "six transitive orders preserve both argument roles" =
@@ -77,8 +86,10 @@ test "six transitive orders preserve both argument roles" =
 ## Multiplicity
 
 If both roles require the same category, filling one role or the other with a
-particular argument changes the interpretation. The restriction on which side
-the argument can occur on holds for both occurrences of the category.
+particular argument changes the interpretation: the same two words yield
+$f\ a\ b$ or $f\ b\ a$ according to the index the first of them fills. The
+restriction on which side the argument can occur on holds for both
+occurrences of the category.
 
 ```qvr
 test "identical categories remain distinct, and directional requirements constrain each role" =
@@ -96,11 +107,13 @@ test "identical categories remain distinct, and directional requirements constra
 ## Clause boundaries
 
 An embedded predicate can take a genitive argument on the far side of the
-matrix predicate if the two predicates [compose](../multiset.qvr.md#composing-across-a-clause-boundary).
-The interpretation assigns the genitive to the embedded predicate. Placing
-its argument in a nested group blocks the derivation. The nominal
+matrix predicate if the two predicates
+[compose](../multiset.qvr.md#composing-across-a-clause-boundary). The
+interpretation, $\mathit{know}\ a\ (\mathit{go}\ b)$, assigns the genitive
+to the embedded predicate. Placing its argument in a nested group blocks the
+derivation, since a nested group is not available for transfer. The nominal
 modification case tests a separate restriction on the intermediate category
-in (8c).
+in (8c) of the paper, which here admits only clauses.
 
 ```qvr
 define finish_pair(merged : D.Option[M.Predicate], subject : M.Predicate, genitive : M.Predicate) : D.Option[L.Lambda.Term] !{} =
@@ -133,11 +146,12 @@ test "composition exposes an embedded subject while a nested argument group bloc
 
 ## Ordering categories
 
-Even if the argument structure licenses a subject, the [ordering category](../multiset.qvr.md#information-structure)
-can rule it out if it occurs on the wrong side or has an incomplete ordering
-category of its own. A position can be skipped if it has a default
-interpretation. Once two constituents with a common discourse category are
-complete, they can combine by identity.
+Even if the argument structure licenses a subject, the
+[ordering category](../multiset.qvr.md#information-structure) can rule it
+out if it occurs on the wrong side or has an incomplete ordering category of
+its own. A position can be skipped if it has a default interpretation. Once
+two constituents with a common discourse category are complete, they can
+combine by identity.
 
 ```qvr
 test "a surface step has to satisfy both argument and ordering requirements" =
@@ -163,3 +177,7 @@ test "a surface step has to satisfy both argument and ordering requirements" =
     expect M.join(C.Left, 0, allow, M.Identity(f), x, modifier) == D.Some(M.Paired(word(s, L.App(f, a)), M.Template(focus, D.Nil, L.App(L.App(f, a), f))))
     expect M.join(C.Left, 0, allow, M.Identity(f), x, v) == D.None
 ```
+
+## References
+
+- Hoffman, B. (1995). Integrating "free" word order syntax and information structure. *Seventh Conference of the European Chapter of the Association for Computational Linguistics*, 245–252. [doi:10.3115/976973.977008](https://doi.org/10.3115/976973.977008)
