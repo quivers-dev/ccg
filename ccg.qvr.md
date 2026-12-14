@@ -223,12 +223,13 @@ export deduction signature Distribution
 
 ## Predictive composition
 
-Suppose $Y/W$ and $W/Z$ occur next to one another, and a third expression
-seeks the category $Y/Z$ that ordinary composition would derive from the
-pair. A parser that works from left to right would prefer to combine that
-expression with the first member of the pair without waiting for the second.
-[Wittenburg (1987, (9) and (11))](https://doi.org/10.3115/981175.981186)
-gives two rules that allow this:
+[Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to
+avoid the semantically equivalent derivations that composition introduces by
+replacing it with specialized *predictive* combinators, which apply only
+where the result of a composition is sought. Suppose $Y/W$ and $W/Z$ occur
+next to one another, and a third expression seeks the category $Y/Z$ that
+ordinary composition would derive from the pair. Wittenburg's (9) and (11)
+let that expression combine with one member of the pair directly:
 
 $$\frac{X/(Y/Z) \qquad Y/W}{X/(W/Z)} \qquad\qquad \frac{W/Z \qquad X\backslash(Y/Z)}{X\backslash(Y/W)}$$
 
