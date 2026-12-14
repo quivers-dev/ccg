@@ -55,7 +55,7 @@ crossed variants of each rule share the term given for the forward harmonic
 one. At degree $n$, composition abstracts over all the arguments that the
 secondary functor still lacks:
 
-$$\mathbf{B}^n = \lambda f\, g\, z_n \ldots z_1.\ f\ (g\ z_n \cdots z_1),$$
+$$\mathbf{B}^n = \lambda f  g  z_n \ldots z_1.\ f\ (g\ z_n \cdots z_1),$$
 
 where $z_n$ is the argument of the outermost transferred slash and thus the
 first that the result receives

@@ -101,7 +101,7 @@ We thus give the coordinator the pointwise interpretation of
 conjuncts whose category takes $n$ arguments, the coordinator at position
 $c$ contributes
 
-$$\Phi_n(x_c) = \lambda f\, g\, z_1 \ldots z_n.\ x_c\ (f\ z_1 \cdots z_n)\ (g\ z_1 \cdots z_n),$$
+$$\Phi_n(x_c) = \lambda f  g  z_1 \ldots z_n.\ x_c\ (f\ z_1 \cdots z_n)\ (g\ z_1 \cdots z_n),$$
 
 so that each argument of the coordinate structure is passed to both
 conjuncts. At $n = 0$ this is $x_c$ itself up to
